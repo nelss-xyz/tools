@@ -284,7 +284,8 @@ main {
   border-bottom: 1px solid var(--border);
 }
 
-.alevel-track-controls {
+.alevel-track-controls,
+.poly-track-controls {
   flex-direction: column;
   align-items: stretch;
   gap: 1rem;
@@ -334,7 +335,8 @@ main {
   min-width: 220px;
 }
 
-.alevel-main-row {
+.alevel-main-row,
+.poly-main-row {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-end;
@@ -482,6 +484,7 @@ main {
 .dot-reach { background: var(--reach); }
 .dot-stretch { background: var(--stretch); }
 .dot-holistic { background: #4A607A; }
+.dot-na { background: #B0B9C6; }
 
 .toggle-pin-label {
   margin-left: auto;

@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=10">
+  <link rel="stylesheet" href="styles.css?v=11">
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to main content</a>
@@ -23,11 +23,11 @@
       <nav class="section-switcher" aria-label="Primary sections">
         <button type="button" class="switcher-btn is-active" data-section="igp" aria-pressed="true">
           Indicative Grade Profiles
-          <span class="switcher-count">103</span>
+          <span class="switcher-count">105</span>
         </button>
         <button type="button" class="switcher-btn" data-section="explainers" aria-pressed="false">
           Course Explainers
-          <span class="switcher-count">103</span>
+          <span class="switcher-count">105</span>
         </button>
       </nav>
     </div>
@@ -156,31 +156,36 @@
           </div>
 
           <!-- Poly GPA Controls -->
-          <div id="poly-controls" class="track-controls" role="tabpanel" aria-labelledby="tab-poly" hidden>
-            <div class="poly-input-row">
-              <label class="gpa-field" for="poly-gpa-input">
-                <span>Cumulative GPA (4.00 scale)</span>
-                <input id="poly-gpa-input" type="number" min="2.50" max="4.00" step="0.01" value="4.00">
-              </label>
-              <input id="poly-gpa-slider" class="gpa-slider" type="range" min="2.50" max="4.00" step="0.01" value="4.00" aria-label="Polytechnic GPA slider">
-            </div>
-            <div class="score-readout">
-              <div class="readout-item">
-                <span class="readout-label">Selected GPA</span>
-                <strong id="poly-gpa-text" class="readout-value">4.00 / 4.00</strong>
+          <div id="poly-controls" class="track-controls poly-track-controls" role="tabpanel" aria-labelledby="tab-poly" hidden>
+            <div class="poly-main-row">
+              <div class="poly-input-row">
+                <label class="gpa-field" for="poly-gpa-input">
+                  <span>Cumulative GPA (5th-sem / final, 4.00 scale)</span>
+                  <input id="poly-gpa-input" type="number" inputmode="decimal" min="2.50" max="4.00" step="0.01" value="4.00">
+                </label>
+                <input id="poly-gpa-slider" class="gpa-slider" type="range" min="2.50" max="4.00" step="0.01" value="4.00" aria-label="Polytechnic GPA slider">
               </div>
-              <div class="readout-item">
-                <span class="readout-label">Published poly data</span>
-                <strong id="poly-published-count" class="readout-value">61 of 103 courses</strong>
+              <div class="score-readout">
+                <div class="readout-item is-primary-readout">
+                  <span class="readout-label">Selected GPA</span>
+                  <strong id="poly-gpa-text" class="readout-value">4.00 / 4.00</strong>
+                </div>
+                <div class="readout-item">
+                  <span class="readout-label">Numeric Poly IGPs</span>
+                  <strong id="poly-published-count" class="readout-value">61 of 105 courses</strong>
+                </div>
               </div>
             </div>
+            <p class="scale-note">
+              Poly admission also depends on holding a relevant/accredited diploma and course-specific O-Level prerequisites. 10th percentile reflects past offers (including ABA), not a guaranteed cut-off.
+            </p>
           </div>
         </div>
 
         <!-- Eligibility Quick Filters -->
         <div class="eligibility-bar" role="group" aria-label="Filter by grade match">
           <button type="button" class="elig-btn is-active" data-elig="all" aria-pressed="true">
-            All <span class="elig-count" id="count-elig-all">103</span>
+            All <span class="elig-count" id="count-elig-all">105</span>
           </button>
           <button type="button" class="elig-btn" data-elig="strong" aria-pressed="false">
             <span class="dot dot-strong" aria-hidden="true"></span>
@@ -196,7 +201,11 @@
           </button>
           <button type="button" class="elig-btn" data-elig="holistic" aria-pressed="false">
             <span class="dot dot-holistic" aria-hidden="true"></span>
-            Holistic / banded <span class="elig-count" id="count-elig-holistic">26</span>
+            Holistic / banded <span class="elig-count" id="count-elig-holistic">28</span>
+          </button>
+          <button type="button" class="elig-btn" id="elig-btn-na" data-elig="na" aria-pressed="false" hidden>
+            <span class="dot dot-na" aria-hidden="true"></span>
+            Not published (#) <span class="elig-count" id="count-elig-na">16</span>
           </button>
           <label class="toggle-pin-label">
             <input type="checkbox" id="toggle-user-pin" checked>
@@ -208,13 +217,13 @@
       <!-- Filter & Sort Bar -->
       <div class="toolbar">
         <div class="uni-tabs" role="group" aria-label="Filter by university">
-          <button type="button" class="uni-tab is-active" data-uni="ALL" aria-pressed="true">All (103)</button>
+          <button type="button" class="uni-tab is-active" data-uni="ALL" aria-pressed="true">All (105)</button>
           <button type="button" class="uni-tab" data-uni="NUS" aria-pressed="false">NUS (21)</button>
           <button type="button" class="uni-tab" data-uni="NTU" aria-pressed="false">NTU (46)</button>
           <button type="button" class="uni-tab" data-uni="SMU" aria-pressed="false">SMU (10)</button>
           <button type="button" class="uni-tab" data-uni="SUTD" aria-pressed="false">SUTD (5)</button>
           <button type="button" class="uni-tab" data-uni="SIT" aria-pressed="false">SIT (5)</button>
-          <button type="button" class="uni-tab" data-uni="SUSS" aria-pressed="false">SUSS (10)</button>
+          <button type="button" class="uni-tab" data-uni="SUSS" aria-pressed="false">SUSS (12)</button>
           <button type="button" class="uni-tab" data-uni="UAS" aria-pressed="false">UAS (6)</button>
         </div>
 
@@ -241,7 +250,7 @@
 
       <!-- Results Summary & Legend -->
       <div class="ledger-meta">
-        <p id="igp-results-count" class="results-summary" aria-live="polite">Showing 103 of 103 courses</p>
+        <p id="igp-results-count" class="results-summary" aria-live="polite">Showing 105 of 105 courses</p>
         <div class="legend" aria-label="Table legend">
           <span class="legend-item"><span class="legend-bar"></span> 10th to 90th percentile spread</span>
           <span class="legend-item"><span class="legend-pin"></span> Your score</span>
@@ -291,13 +300,13 @@
       <!-- Explainer Filter Bar -->
       <div class="toolbar">
         <div class="uni-tabs" role="group" aria-label="Filter explainers by university">
-          <button type="button" class="exp-uni-tab is-active" data-uni="ALL" aria-pressed="true">All (103)</button>
+          <button type="button" class="exp-uni-tab is-active" data-uni="ALL" aria-pressed="true">All (105)</button>
           <button type="button" class="exp-uni-tab" data-uni="NUS" aria-pressed="false">NUS (21)</button>
           <button type="button" class="exp-uni-tab" data-uni="NTU" aria-pressed="false">NTU (46)</button>
           <button type="button" class="exp-uni-tab" data-uni="SMU" aria-pressed="false">SMU (10)</button>
           <button type="button" class="exp-uni-tab" data-uni="SUTD" aria-pressed="false">SUTD (5)</button>
           <button type="button" class="exp-uni-tab" data-uni="SIT" aria-pressed="false">SIT (5)</button>
-          <button type="button" class="exp-uni-tab" data-uni="SUSS" aria-pressed="false">SUSS (10)</button>
+          <button type="button" class="exp-uni-tab" data-uni="SUSS" aria-pressed="false">SUSS (12)</button>
           <button type="button" class="exp-uni-tab" data-uni="UAS" aria-pressed="false">UAS (6)</button>
         </div>
 
@@ -313,7 +322,7 @@
       </div>
 
       <div class="ledger-meta">
-        <p id="exp-results-count" class="results-summary" aria-live="polite">Showing 103 of 103 course explainers</p>
+        <p id="exp-results-count" class="results-summary" aria-live="polite">Showing 105 of 105 course explainers</p>
       </div>
 
       <div id="explainers-list" class="explainers-container"></div>
@@ -332,10 +341,10 @@
         <div>
           <h3>How to read these figures</h3>
           <p>
-            <strong>NUS, NTU, and SMU</strong> publish 10th and 90th percentile Indicative Grade Profiles (90% of admitted students scored at or above the 10th percentile). Official AY2025/2026 A-Level IGPs use the legacy <code>3 H2 / 1 H1 content</code> format (assuming Grade C for GP and PW on the 90-RP scale). Under the revised <strong>70-RP</strong> system (AY2026/2027 onwards), UAS is computed from <strong>3 H2 + GP</strong> (PW = Pass), with H1 content only counted via rebasing if it improves your score — this guide defaults to 70-RP matching (benchmarking course IGPs at 3 H2 + GP = C, with optional H1 rebasing) and lets you toggle back to legacy 90-RP matching anytime.
+            <strong>NUS, NTU, and SMU</strong> publish 10th and 90th percentile Indicative Grade Profiles (90% of admitted students scored at or above the 10th percentile). Figures reflect past offers (including Aptitude-Based Admissions) and do not guarantee admission. Official AY2025/2026 A-Level IGPs use the legacy <code>3 H2 / 1 H1 content</code> format (assuming Grade C for GP and PW on the 90-RP scale); under the revised <strong>70-RP</strong> system (AY2026/2027 onwards), UAS is computed from <strong>3 H2 + GP</strong> (PW = Pass) with optional H1 rebasing. Polytechnic applicants should also check accredited/relevant diploma lists and O-Level prerequisites on each university's admissions page (final-year students typically apply with 5th-semester cGPA, subject to final graduation results).
           </p>
           <p>
-            <strong>SUTD, SIT, SUSS, and UAS</strong> use holistic, aptitude-based, or portfolio admissions and do not publish fixed 10th/90th percentile cut-offs. SIT publishes cluster-level offer bands; SUSS publishes shortlisting and offer rates by Poly GPA (3.00+) and UAS (60+) bands; SUTD admits into a common Freshmore year; and UAS (LASALLE &amp; NAFA, MOE Tuition Grant eligible) evaluates portfolios and auditions.
+            <strong>SUTD, SIT, SUSS, and UAS</strong> use holistic, aptitude-based, or portfolio admissions and do not publish fixed 10th/90th percentile cut-offs. SIT publishes 1st-choice offer rates by cluster-level A-Level UAS bands and per-programme Poly GPA bands (&lt;3.20, 3.20–3.59, 3.60–4.00); SUSS publishes 1st-choice shortlisting and post-assessment offer rates by Poly GPA (3.00+) and UAS (60+) bands; SUTD admits into a common Freshmore year; and UAS (LASALLE &amp; NAFA, MOE Tuition Grant eligible) evaluates portfolios and auditions.
           </p>
         </div>
         <div>
@@ -377,7 +386,7 @@
     <div id="compare-dialog-body" class="dialog-body"></div>
   </dialog>
 
-  <script src="data.js?v=10"></script>
-  <script src="app.js?v=10"></script>
+  <script src="data.js?v=11"></script>
+  <script src="app.js?v=11"></script>
 </body>
 </html>

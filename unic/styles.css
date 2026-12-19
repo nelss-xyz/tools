@@ -1045,6 +1045,9 @@ main {
   flex-wrap: wrap;
   gap: 0.5rem;
   align-items: center;
+  max-height: 88px;
+  overflow-y: auto;
+  flex: 1;
 }
 
 .tray-chip {
@@ -1148,11 +1151,18 @@ main {
   text-align: left;
 }
 
+.compare-grid-table td {
+  min-width: 195px;
+}
+
 .compare-grid-table th {
   width: 155px;
+  min-width: 140px;
   color: var(--muted);
   font-weight: 600;
   background: var(--surface-subtle);
+  position: sticky;
+  left: 0;
 }
 
 /* ==========================================================================

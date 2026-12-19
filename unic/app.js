@@ -595,21 +595,25 @@
       selected.length < 2 ? 'Select 1 more to compare' : `Compare ${selected.length} courses`;
   }
 
+  function syncCompareControls() {
+    const selectedSet = new Set(state.compareIds);
+    dom.igpTbody.querySelectorAll('.compare-checkbox').forEach((cb) => {
+      cb.checked = selectedSet.has(cb.dataset.compareId);
+    });
+    dom.explainersList.querySelectorAll('[data-toggle-compare]').forEach((btn) => {
+      btn.textContent = selectedSet.has(btn.dataset.toggleCompare) ? 'In compare' : 'Add to compare';
+    });
+  }
+
   function toggleCompare(id) {
     const idx = state.compareIds.indexOf(id);
     if (idx >= 0) {
       state.compareIds.splice(idx, 1);
     } else {
-      if (state.compareIds.length >= 4) {
-        state.compareIds.shift();
-      }
       state.compareIds.push(id);
     }
     renderCompareTray();
-    renderIgpTable();
-    if (state.activeSection === 'explainers') {
-      renderExplainers();
-    }
+    syncCompareControls();
   }
 
   function openCompareDialog() {
@@ -868,8 +872,7 @@
     dom.clearCompareBtn.addEventListener('click', () => {
       state.compareIds = [];
       renderCompareTray();
-      renderIgpTable();
-      if (state.activeSection === 'explainers') renderExplainers();
+      syncCompareControls();
     });
     dom.openCompareBtn.addEventListener('click', openCompareDialog);
     dom.closeCompareBtn.addEventListener('click', () => dom.compareDialog.close());

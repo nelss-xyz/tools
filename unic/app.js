@@ -63,9 +63,10 @@
   const state = {
     activeSection: 'igp', // 'igp' | 'explainers'
     mode: 'alevel',       // 'alevel' | 'poly'
-    h2: ['A', 'A', 'B'],
-    h1: 'C',
-    polyGpa: 3.70,
+    h2: ['A', 'A', 'A'],
+    h1: 'A',
+    gp: 'A',
+    polyGpa: 4.00,
     showPin: true,
 
     // IGP section filters
@@ -97,6 +98,7 @@
     gradeH22: document.getElementById('grade-h2-2'),
     gradeH23: document.getElementById('grade-h2-3'),
     gradeH11: document.getElementById('grade-h1-1'),
+    gradeGp: document.getElementById('grade-gp'),
     alevelProfileText: document.getElementById('alevel-profile-text'),
     alevelRp90Text: document.getElementById('alevel-rp90-text'),
     alevelRp70Text: document.getElementById('alevel-rp70-text'),
@@ -145,8 +147,8 @@
   function getUserScores() {
     const profile = formatH2H1(state.h2, state.h1);
     const rp90 = gradeProfileToRP90(profile);
-    // 70-RP UAS: 3 H2 subjects (max 60) + GP assumed C (7.5) = max 70 when GP=A (10)
-    const rp70 = state.h2.reduce((acc, g) => acc + (H2_PTS[g] ?? 0), 0) + 7.5;
+    // 70-RP UAS: 3 H2 subjects (max 60) + GP (max 10) = 70
+    const rp70 = state.h2.reduce((acc, g) => acc + (H2_PTS[g] ?? 0), 0) + (H1_PTS[state.gp] ?? 10);
     return { profile, rp90, rp70, gpa: state.polyGpa };
   }
 
@@ -592,16 +594,20 @@
   }
 
   function renderCompareTray() {
-    if (state.compareIds.length === 0) {
-      dom.compareTray.hidden = true;
-      return;
-    }
-
     dom.compareTray.hidden = false;
     const selected = state.compareIds
       .map((id) => ENRICHED.find((c) => c.id === id))
       .filter(Boolean);
 
+    if (selected.length === 0) {
+      dom.compareTrayList.innerHTML = `<span class="tray-empty-hint">Select 2+ courses to compare side by side</span>`;
+      dom.clearCompareBtn.hidden = true;
+      dom.openCompareBtn.disabled = true;
+      dom.openCompareBtn.textContent = 'Compare';
+      return;
+    }
+
+    dom.clearCompareBtn.hidden = false;
     dom.compareTrayList.innerHTML = selected
       .map(
         (c) => `
@@ -615,7 +621,7 @@
 
     dom.openCompareBtn.disabled = selected.length < 2;
     dom.openCompareBtn.textContent =
-      selected.length < 2 ? 'Select 1 more to compare' : `Compare ${selected.length} courses`;
+      selected.length < 2 ? 'Compare (1/2)' : `Compare (${selected.length})`;
   }
 
   function syncCompareControls() {
@@ -754,6 +760,12 @@
       state.h1 = dom.gradeH11.value;
       renderIgpTable();
     });
+    if (dom.gradeGp) {
+      dom.gradeGp.addEventListener('change', () => {
+        state.gp = dom.gradeGp.value;
+        renderIgpTable();
+      });
+    }
 
     // Poly GPA input & slider sync
     dom.polyGpaSlider.addEventListener('input', () => {

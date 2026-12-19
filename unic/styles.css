@@ -53,17 +53,21 @@
 html {
   font-size: 16px;
   scroll-behavior: smooth;
-  overflow-x: clip;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: hidden;
 }
 
 body {
   margin: 0;
+  width: 100%;
+  max-width: 100%;
   background-color: var(--canvas);
   color: var(--ink);
   font-family: var(--font-body);
   line-height: 1.55;
   -webkit-font-smoothing: antialiased;
-  overflow-x: clip;
+  overflow-x: hidden;
 }
 
 .visually-hidden {
@@ -191,7 +195,14 @@ body {
 
 main {
   padding-top: 2rem;
-  padding-bottom: 5rem;
+  padding-bottom: 6.5rem;
+}
+
+.page-section {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: hidden;
 }
 
 .page-section[hidden] {
@@ -464,6 +475,7 @@ main {
   flex-wrap: wrap;
   gap: 0.5rem;
   flex: 1;
+  min-width: 0;
   justify-content: flex-end;
 }
 
@@ -542,6 +554,8 @@ main {
    ========================================================================== */
 
 .ledger-wrap {
+  display: block;
+  width: 100%;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
@@ -1029,39 +1043,57 @@ main {
   left: 0;
   right: 0;
   bottom: 0;
+  width: 100%;
+  max-width: 100vw;
   background: var(--ink);
   color: #FFFFFF;
-  padding: 0.85rem 0;
+  padding: 0.7rem 0;
   border-top: 1px solid rgba(255, 255, 255, 0.14);
   z-index: 50;
+  overflow: hidden;
 }
 
 .compare-tray-inner {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   justify-content: space-between;
   align-items: center;
   gap: 0.75rem;
+  min-width: 0;
 }
 
 .compare-tray-list {
   display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
+  flex-wrap: nowrap;
+  gap: 0.45rem;
   align-items: center;
-  max-height: 88px;
-  overflow-y: auto;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
   flex: 1;
+  min-width: 0;
+  scrollbar-width: none;
+}
+
+.compare-tray-list::-webkit-scrollbar {
+  display: none;
+}
+
+.tray-empty-hint {
+  font-size: 0.84rem;
+  color: rgba(255, 255, 255, 0.72);
+  white-space: nowrap;
 }
 
 .tray-chip {
   display: inline-flex;
   align-items: center;
-  gap: 0.45rem;
-  background: rgba(255, 255, 255, 0.12);
-  padding: 0.3rem 0.6rem;
+  gap: 0.4rem;
+  flex-shrink: 0;
+  white-space: nowrap;
+  background: rgba(255, 255, 255, 0.13);
+  padding: 0.28rem 0.55rem;
   border-radius: var(--radius-sm);
-  font-size: 0.84rem;
+  font-size: 0.82rem;
 }
 
 .tray-chip button {
@@ -1076,7 +1108,13 @@ main {
 
 .compare-tray-actions {
   display: flex;
-  gap: 0.5rem;
+  gap: 0.45rem;
+  flex-shrink: 0;
+}
+
+.primary-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
 }
 
 .primary-btn,
@@ -1200,7 +1238,17 @@ main {
 
   main {
     padding-top: 1.25rem;
-    padding-bottom: 4.5rem;
+    padding-bottom: 6.5rem;
+  }
+
+  .compare-tray-inner {
+    gap: 0.5rem;
+  }
+
+  .compare-tray-actions .primary-btn,
+  .compare-tray-actions .secondary-btn {
+    padding: 0.42rem 0.68rem;
+    font-size: 0.8rem;
   }
 
   .matcher-panel {
@@ -1221,6 +1269,7 @@ main {
   }
 
   .toolbar-inputs {
+    flex: 1 1 100%;
     width: 100%;
     flex-direction: column;
   }

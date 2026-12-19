@@ -53,6 +53,7 @@
 html {
   font-size: 16px;
   scroll-behavior: smooth;
+  overflow-x: clip;
 }
 
 body {
@@ -62,6 +63,7 @@ body {
   font-family: var(--font-body);
   line-height: 1.55;
   -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
 }
 
 .visually-hidden {
@@ -100,7 +102,7 @@ body {
 .container {
   max-width: 1200px;
   margin: 0 auto;
-  padding: 0 1.5rem;
+  padding-inline: 1.5rem;
 }
 
 /* ==========================================================================
@@ -543,7 +545,9 @@ main {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
+  max-width: 100%;
   overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
 }
 
 .igp-table {
@@ -1191,16 +1195,46 @@ main {
 
 @media (max-width: 640px) {
   .container {
-    padding: 0 1rem;
+    padding-inline: 1rem;
+  }
+
+  main {
+    padding-top: 1.25rem;
+    padding-bottom: 4.5rem;
   }
 
   .matcher-panel {
     padding: 1.1rem;
   }
 
+  .mode-toggle {
+    width: 100%;
+  }
+
+  .mode-btn {
+    flex: 1;
+  }
+
+  .poly-input-row {
+    min-width: 0;
+    width: 100%;
+  }
+
+  .toolbar-inputs {
+    width: 100%;
+    flex-direction: column;
+  }
+
+  .control-select,
+  .control-search {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+  }
+
   .switcher-btn {
-    padding: 0.65rem 0.85rem;
-    font-size: 0.88rem;
+    padding: 0.65rem 0.75rem;
+    font-size: 0.86rem;
   }
 }
 

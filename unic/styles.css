@@ -84,8 +84,12 @@ body {
 
 .skip-link {
   position: absolute;
-  left: -9999px;
+  left: 0;
   top: 0;
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
   background: var(--ink);
   color: #FFFFFF;
   padding: 0.6rem 1rem;
@@ -94,6 +98,9 @@ body {
 }
 
 .skip-link:focus {
+  clip-path: none;
+  width: auto;
+  height: auto;
   left: 1rem;
   top: 1rem;
 }
@@ -114,6 +121,9 @@ body {
    ========================================================================== */
 
 .site-header {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: hidden;
   background: var(--surface);
   border-bottom: 1px solid var(--border);
   padding: 2.25rem 0 0;
@@ -194,8 +204,11 @@ body {
    ========================================================================== */
 
 main {
+  width: 100%;
+  max-width: 100%;
   padding-top: 2rem;
-  padding-bottom: 6.5rem;
+  padding-bottom: 8.5rem;
+  overflow-x: hidden;
 }
 
 .page-section {
@@ -1047,7 +1060,7 @@ main {
   max-width: 100vw;
   background: var(--ink);
   color: #FFFFFF;
-  padding: 0.7rem 0;
+  padding: 0.65rem 0 calc(0.65rem + env(safe-area-inset-bottom, 0px));
   border-top: 1px solid rgba(255, 255, 255, 0.14);
   z-index: 50;
   overflow: hidden;
@@ -1055,10 +1068,9 @@ main {
 
 .compare-tray-inner {
   display: flex;
-  flex-wrap: nowrap;
-  justify-content: space-between;
-  align-items: center;
-  gap: 0.75rem;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.55rem;
   min-width: 0;
 }
 
@@ -1069,7 +1081,7 @@ main {
   align-items: center;
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
-  flex: 1;
+  width: 100%;
   min-width: 0;
   scrollbar-width: none;
 }
@@ -1108,12 +1120,14 @@ main {
 
 .compare-tray-actions {
   display: flex;
-  gap: 0.45rem;
-  flex-shrink: 0;
+  gap: 0.5rem;
+  justify-content: flex-end;
+  width: 100%;
 }
 
-.primary-btn:disabled {
-  opacity: 0.45;
+.primary-btn:disabled,
+.secondary-btn:disabled {
+  opacity: 0.42;
   cursor: not-allowed;
 }
 
@@ -1238,17 +1252,23 @@ main {
 
   main {
     padding-top: 1.25rem;
-    padding-bottom: 6.5rem;
+    padding-bottom: 8.5rem;
   }
 
-  .compare-tray-inner {
-    gap: 0.5rem;
+  .compare-tray-actions {
+    justify-content: stretch;
   }
 
-  .compare-tray-actions .primary-btn,
   .compare-tray-actions .secondary-btn {
-    padding: 0.42rem 0.68rem;
-    font-size: 0.8rem;
+    flex: 0 0 auto;
+    padding: 0.48rem 0.9rem;
+    font-size: 0.85rem;
+  }
+
+  .compare-tray-actions .primary-btn {
+    flex: 1;
+    padding: 0.48rem 0.9rem;
+    font-size: 0.85rem;
   }
 
   .matcher-panel {

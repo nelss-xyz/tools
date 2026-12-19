@@ -599,15 +599,16 @@
       .map((id) => ENRICHED.find((c) => c.id === id))
       .filter(Boolean);
 
+    dom.clearCompareBtn.hidden = false;
+    dom.clearCompareBtn.disabled = selected.length === 0;
+
     if (selected.length === 0) {
       dom.compareTrayList.innerHTML = `<span class="tray-empty-hint">Select 2+ courses to compare side by side</span>`;
-      dom.clearCompareBtn.hidden = true;
       dom.openCompareBtn.disabled = true;
       dom.openCompareBtn.textContent = 'Compare';
       return;
     }
 
-    dom.clearCompareBtn.hidden = false;
     dom.compareTrayList.innerHTML = selected
       .map(
         (c) => `

@@ -6,11 +6,14 @@
   // Grade point tables (Singapore GCE A-Level)
   const H2_PTS = { A: 20, B: 17.5, C: 15, D: 12.5, E: 10, S: 5, U: 0 };
   const H1_PTS = { A: 10, B: 8.75, C: 7.5, D: 6.25, E: 5, S: 2.5, U: 0 };
-  const GP_PW_BASELINE = 15; // GP = C (7.5) + PW = C (7.5)
+  const GP_BASELINE = 7.5;    // GP = C (7.5)
+  const GP_PW_BASELINE = 15;  // GP = C (7.5) + PW = C (7.5)
 
   // Scale bounds for the horizontal visual spread bar
-  const RP_MIN = 60;
-  const RP_MAX = 90;
+  const RP70_MIN = 45;
+  const RP70_MAX = 70;
+  const RP90_MIN = 60;
+  const RP90_MAX = 90;
   const GPA_MIN = 3.10;
   const GPA_MAX = 4.00;
 
@@ -23,17 +26,29 @@
     return sum;
   }
 
-  function formatH2H1(h2Grades, h1Grade) {
-    const order = ['A', 'B', 'C', 'D', 'E', 'S', 'U'];
-    const sorted = [...h2Grades].sort((a, b) => order.indexOf(a) - order.indexOf(b));
-    return `${sorted.join('')}/${h1Grade}`;
+  function gradeProfileToRP70(profile) {
+    if (!profile || !profile.includes('/')) return null;
+    const [h2Str, h1Str] = profile.split('/');
+    let h2Sum = 0;
+    for (const ch of h2Str) h2Sum += H2_PTS[ch] ?? 0;
+    const h1Pts = H1_PTS[h1Str[0]] ?? 0;
+    const base70 = h2Sum + GP_BASELINE; // 3 H2 + assumed GP = C (7.5)
+    const rebased70 = ((base70 + h1Pts) / 80) * 70;
+    return Math.max(base70, rebased70);
   }
 
-  // Enrich course objects with precomputed RP values
+  function sortH2Grades(h2Grades) {
+    const order = ['A', 'B', 'C', 'D', 'E', 'S', 'U'];
+    return [...h2Grades].sort((a, b) => order.indexOf(a) - order.indexOf(b)).join('');
+  }
+
+  // Enrich course objects with precomputed RP values (both 70-RP and legacy 90-RP)
   const ENRICHED = COURSES.map((c) => ({
     ...c,
     rp10: gradeProfileToRP90(c.aLevel10),
     rp90: gradeProfileToRP90(c.aLevel90),
+    rp70_10: gradeProfileToRP70(c.aLevel10),
+    rp70_90: gradeProfileToRP70(c.aLevel90),
   }));
 
   const STORAGE_KEY_COMPARE = 'sg-uni-guide:compareIds';
@@ -63,6 +78,7 @@
   const state = {
     activeSection: 'igp', // 'igp' | 'explainers'
     mode: 'alevel',       // 'alevel' | 'poly'
+    alevelScale: '70',    // '70' | '90'
     h2: ['A', 'A', 'A'],
     h1: 'A',
     gp: 'A',
@@ -92,6 +108,8 @@
     sectionExplainers: document.getElementById('section-explainers'),
 
     modeBtns: document.querySelectorAll('.mode-btn'),
+    scaleBtns: document.querySelectorAll('.scale-btn'),
+    alevelScaleNote: document.getElementById('alevel-scale-note'),
     alevelControls: document.getElementById('alevel-controls'),
     polyControls: document.getElementById('poly-controls'),
     gradeH21: document.getElementById('grade-h2-1'),
@@ -99,9 +117,14 @@
     gradeH23: document.getElementById('grade-h2-3'),
     gradeH11: document.getElementById('grade-h1-1'),
     gradeGp: document.getElementById('grade-gp'),
+    alevelProfileLabel: document.getElementById('alevel-profile-label'),
     alevelProfileText: document.getElementById('alevel-profile-text'),
-    alevelRp90Text: document.getElementById('alevel-rp90-text'),
+    readoutRp70: document.getElementById('readout-rp70'),
+    alevelRp70Label: document.getElementById('alevel-rp70-label'),
     alevelRp70Text: document.getElementById('alevel-rp70-text'),
+    readoutRp90: document.getElementById('readout-rp90'),
+    alevelRp90Label: document.getElementById('alevel-rp90-label'),
+    alevelRp90Text: document.getElementById('alevel-rp90-text'),
 
     polyGpaInput: document.getElementById('poly-gpa-input'),
     polyGpaSlider: document.getElementById('poly-gpa-slider'),
@@ -145,7 +168,7 @@
   };
 
   function getUserScores() {
-    const profile = formatH2H1(state.h2, state.h1);
+    const h2Sorted = sortH2Grades(state.h2);
     const h2Sum = state.h2.reduce((acc, g) => acc + (H2_PTS[g] ?? 0), 0);
     const h1Pts = H1_PTS[state.h1] ?? 0;
     const gpPts = H1_PTS[state.gp] ?? 0;
@@ -157,9 +180,16 @@
     // 70-RP UAS (PW = Pass): 3 H2 + GP, optionally rebasing H1 content if it improves the score
     const base70 = h2Sum + gpPts;
     const rebased70 = ((base70 + h1Pts) / 80) * 70;
+    const h1Helps70 = rebased70 > base70 + 1e-9;
     const rp70 = Math.max(base70, rebased70);
 
-    return { profile, rp90, rp70, gpa: state.polyGpa };
+    const profile70 = h1Helps70
+      ? `${h2Sorted} / ${state.gp} (+H1 ${state.h1})`
+      : `${h2Sorted} / ${state.gp}`;
+    const profile90 = `${h2Sorted}/${state.h1} · GP ${state.gp}`;
+    const equivRp90 = state.alevelScale === '70' ? (rp70 / 70) * 90 : rp90;
+
+    return { profile70, profile90, rp90, rp70, equivRp90, h1Helps70, gpa: state.polyGpa };
   }
 
   function isHolistic(course) {
@@ -168,10 +198,15 @@
 
   function getMatchBand(course) {
     if (isHolistic(course)) return 'holistic';
-    const { rp90, gpa } = getUserScores();
+    const { rp70, rp90, gpa } = getUserScores();
     if (state.mode === 'alevel') {
-      if (rp90 >= course.rp10) return 'strong';
-      if (rp90 >= course.rp10 - 3.75) return 'reach';
+      if (state.alevelScale === '70') {
+        if (rp70 >= course.rp70_10 - 1e-9) return 'strong';
+        if (rp70 >= course.rp70_10 - 2.5 - 1e-9) return 'reach';
+        return 'stretch';
+      }
+      if (rp90 >= course.rp10 - 1e-9) return 'strong';
+      if (rp90 >= course.rp10 - 3.75 - 1e-9) return 'reach';
       return 'stretch';
     } else {
       if (course.poly10 === null) return 'na';
@@ -220,11 +255,34 @@
   }
 
   function updateReadoutAndCounts() {
-    const { profile, rp90, rp70, gpa } = getUserScores();
-    dom.alevelProfileText.textContent = profile;
-    dom.alevelRp90Text.textContent = `${rp90.toFixed(2)} / 90`;
+    const { profile70, profile90, rp90, rp70, gpa } = getUserScores();
+    const is70 = state.alevelScale === '70';
+
+    if (dom.alevelProfileLabel) {
+      dom.alevelProfileLabel.textContent = is70 ? 'Core (3H2 / GP)' : 'Profile (3H2/H1 · GP)';
+    }
+    dom.alevelProfileText.textContent = is70 ? profile70 : profile90;
     dom.alevelRp70Text.textContent = `${rp70.toFixed(2)} / 70`;
+    dom.alevelRp90Text.textContent = `${rp90.toFixed(2)} / 90`;
     dom.polyGpaText.textContent = `${gpa.toFixed(2)} / 4.00`;
+
+    if (dom.alevelRp70Label) {
+      dom.alevelRp70Label.textContent = is70 ? '70-RP (active)' : '70-RP (PW = Pass)';
+    }
+    if (dom.alevelRp90Label) {
+      dom.alevelRp90Label.textContent = is70 ? '90-RP (PW = A)' : '90-RP (active, PW = A)';
+    }
+    if (dom.readoutRp70 && dom.readoutRp90) {
+      dom.readoutRp70.classList.toggle('is-primary-readout', is70);
+      dom.readoutRp70.classList.toggle('is-secondary-readout', !is70);
+      dom.readoutRp90.classList.toggle('is-primary-readout', !is70);
+      dom.readoutRp90.classList.toggle('is-secondary-readout', is70);
+    }
+    if (dom.alevelScaleNote) {
+      dom.alevelScaleNote.textContent = is70
+        ? 'Matching on 70-RP (3 H2 + GP; H1 content only counts if it raises your score, PW = Pass). AY2025/26 IGPs benchmarked at 3 H2 + GP = C.'
+        : 'Matching on legacy 90-RP (3 H2 + H1 content + GP + PW = A). Published AY2025/26 IGPs assume GP = C and PW = C.';
+    }
 
     let strong = 0;
     let reach = 0;
@@ -268,11 +326,31 @@
     list.sort((a, b) => {
       switch (state.igpSort) {
         case 'alevel-desc': {
+          if (state.alevelScale === '70') {
+            const ar70 = a.rp70_10 ?? -1;
+            const br70 = b.rp70_10 ?? -1;
+            return (
+              (br70 - ar70) ||
+              ((b.rp10 ?? -1) - (a.rp10 ?? -1)) ||
+              ((b.rp70_90 ?? -1) - (a.rp70_90 ?? -1)) ||
+              a.name.localeCompare(b.name)
+            );
+          }
           const ar = a.rp10 ?? -1;
           const br = b.rp10 ?? -1;
           return (br - ar) || ((b.rp90 ?? -1) - (a.rp90 ?? -1)) || a.name.localeCompare(b.name);
         }
         case 'alevel-asc': {
+          if (state.alevelScale === '70') {
+            const ar70 = a.rp70_10 ?? 999;
+            const br70 = b.rp70_10 ?? 999;
+            return (
+              (ar70 - br70) ||
+              ((a.rp10 ?? 999) - (b.rp10 ?? 999)) ||
+              ((a.rp70_90 ?? 999) - (b.rp70_90 ?? 999)) ||
+              a.name.localeCompare(b.name)
+            );
+          }
           const ar = a.rp10 ?? 999;
           const br = b.rp10 ?? 999;
           return (ar - br) || ((a.rp90 ?? 999) - (b.rp90 ?? 999)) || a.name.localeCompare(b.name);
@@ -301,7 +379,8 @@
   function renderIgpTable() {
     updateReadoutAndCounts();
     const rows = getFilteredIgpCourses();
-    const { rp90, gpa } = getUserScores();
+    const { rp70, rp90, equivRp90, gpa } = getUserScores();
+    const is70 = state.alevelScale === '70';
 
     if (state.mode === 'alevel') {
       dom.colSpreadHeader.textContent = 'A-Level spread (10th to 90th)';
@@ -342,8 +421,10 @@
           if (c.igpType === 'suss-band' && c.sussBands) {
             const b = c.sussBands;
             if (state.mode === 'alevel') {
-              const inHigh = rp90 >= 60;
-              const bandLabel = inHigh ? 'UAS 60+' : 'UAS <60';
+              const inHigh = equivRp90 >= 60;
+              const bandLabel = is70
+                ? (inHigh ? 'UAS 60+ equiv.' : 'UAS <60 equiv.')
+                : (inHigh ? 'UAS 60+' : 'UAS <60');
               const shortPct = inHigh ? b.uasHighShort : b.uasLowShort;
               const offerPct = inHigh ? b.uasHighOffer : b.uasLowOffer;
               const offerLine =
@@ -379,16 +460,17 @@
             if (state.mode === 'alevel') {
               let bandLabel = '≤70';
               let pct = sb.uasLow;
-              if (rp90 > 80) {
+              if (equivRp90 > 80) {
                 bandLabel = '80.01–90';
                 pct = sb.uasHigh;
-              } else if (rp90 > 70) {
+              } else if (equivRp90 > 70) {
                 bandLabel = '70.01–80';
                 pct = sb.uasMid;
               }
+              const bandPrefix = is70 ? 'Your 90-RP equiv. band' : 'Your 90-RP band';
               spreadHtml = `
                 <div class="holistic-cell">
-                  <span class="holistic-primary">Your 90-RP band (${bandLabel}): ${escapeHtml(pct)} offered</span>
+                  <span class="holistic-primary">${bandPrefix} (${bandLabel}): ${escapeHtml(pct)} offered</span>
                   <span class="holistic-sub">Holistic cluster IGP (interview required)</span>
                 </div>
               `;
@@ -413,10 +495,16 @@
             secondaryHtml = `<span class="secondary-metric is-na">${c.igpType === 'portfolio' ? 'Portfolio / audition' : 'Holistic'}</span>`;
           }
         } else if (state.mode === 'alevel') {
-          const leftPct = clampPct(c.rp10, RP_MIN, RP_MAX);
-          const rightPct = clampPct(c.rp90, RP_MIN, RP_MAX);
+          const leftPct = is70
+            ? clampPct(c.rp70_10, RP70_MIN, RP70_MAX)
+            : clampPct(c.rp10, RP90_MIN, RP90_MAX);
+          const rightPct = is70
+            ? clampPct(c.rp70_90, RP70_MIN, RP70_MAX)
+            : clampPct(c.rp90, RP90_MIN, RP90_MAX);
           const widthPct = Math.max(2.5, rightPct - leftPct);
-          const pinPct = clampPct(rp90, RP_MIN, RP_MAX);
+          const pinPct = is70
+            ? clampPct(rp70, RP70_MIN, RP70_MAX)
+            : clampPct(rp90, RP90_MIN, RP90_MAX);
           const labelStr = c.aLevel10 === c.aLevel90 ? `${c.aLevel10}` : `${c.aLevel10} to ${c.aLevel90}`;
 
           spreadHtml = `
@@ -770,6 +858,19 @@
           state.igpSort = 'alevel-desc';
           dom.igpSort.value = 'alevel-desc';
         }
+        renderIgpTable();
+      });
+    });
+
+    // A-Level RP scale toggle (70-RP vs legacy 90-RP)
+    dom.scaleBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.alevelScale = btn.dataset.scale;
+        dom.scaleBtns.forEach((b) => {
+          const active = b.dataset.scale === state.alevelScale;
+          b.classList.toggle('is-active', active);
+          b.setAttribute('aria-pressed', String(active));
+        });
         renderIgpTable();
       });
     });

@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=9">
+  <link rel="stylesheet" href="styles.css?v=10">
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to main content</a>
@@ -61,81 +61,96 @@
 
         <div class="matcher-controls">
           <!-- A-Level Controls -->
-          <div id="alevel-controls" class="track-controls" role="tabpanel" aria-labelledby="tab-alevel">
-            <div class="grade-selectors">
-              <label class="grade-field">
-                <span>H2 subject 1</span>
-                <select id="grade-h2-1" aria-label="First H2 subject grade">
-                  <option value="A" selected>A</option>
-                  <option value="B">B</option>
-                  <option value="C">C</option>
-                  <option value="D">D</option>
-                  <option value="E">E</option>
-                  <option value="S">S</option>
-                  <option value="U">U</option>
-                </select>
-              </label>
-              <label class="grade-field">
-                <span>H2 subject 2</span>
-                <select id="grade-h2-2" aria-label="Second H2 subject grade">
-                  <option value="A" selected>A</option>
-                  <option value="B">B</option>
-                  <option value="C">C</option>
-                  <option value="D">D</option>
-                  <option value="E">E</option>
-                  <option value="S">S</option>
-                  <option value="U">U</option>
-                </select>
-              </label>
-              <label class="grade-field">
-                <span>H2 subject 3</span>
-                <select id="grade-h2-3" aria-label="Third H2 subject grade">
-                  <option value="A" selected>A</option>
-                  <option value="B">B</option>
-                  <option value="C">C</option>
-                  <option value="D">D</option>
-                  <option value="E">E</option>
-                  <option value="S">S</option>
-                  <option value="U">U</option>
-                </select>
-              </label>
-              <label class="grade-field">
-                <span>H1 content</span>
-                <select id="grade-h1-1" aria-label="H1 content subject grade">
-                  <option value="A" selected>A</option>
-                  <option value="B">B</option>
-                  <option value="C">C</option>
-                  <option value="D">D</option>
-                  <option value="E">E</option>
-                  <option value="S">S</option>
-                  <option value="U">U</option>
-                </select>
-              </label>
-              <label class="grade-field">
-                <span>GP</span>
-                <select id="grade-gp" aria-label="General Paper grade">
-                  <option value="A" selected>A</option>
-                  <option value="B">B</option>
-                  <option value="C">C</option>
-                  <option value="D">D</option>
-                  <option value="E">E</option>
-                  <option value="S">S</option>
-                  <option value="U">U</option>
-                </select>
-              </label>
+          <div id="alevel-controls" class="track-controls alevel-track-controls" role="tabpanel" aria-labelledby="tab-alevel">
+            <div class="alevel-scale-row">
+              <div class="scale-toggle" role="group" aria-label="A-Level Rank Point system">
+                <button type="button" class="scale-btn is-active" data-scale="70" aria-pressed="true">
+                  70-RP (2026+)
+                </button>
+                <button type="button" class="scale-btn" data-scale="90" aria-pressed="false">
+                  90-RP (Legacy)
+                </button>
+              </div>
+              <p id="alevel-scale-note" class="scale-note">
+                Matching on 70-RP (3 H2 + GP; H1 content only counts if it raises your score, PW = Pass). AY2025/26 IGPs benchmarked at 3 H2 + GP = C.
+              </p>
             </div>
-            <div class="score-readout">
-              <div class="readout-item">
-                <span class="readout-label">Profile</span>
-                <strong id="alevel-profile-text" class="readout-value">AAA/A</strong>
+            <div class="alevel-main-row">
+              <div class="grade-selectors">
+                <label class="grade-field">
+                  <span>H2 subject 1</span>
+                  <select id="grade-h2-1" aria-label="First H2 subject grade">
+                    <option value="A" selected>A</option>
+                    <option value="B">B</option>
+                    <option value="C">C</option>
+                    <option value="D">D</option>
+                    <option value="E">E</option>
+                    <option value="S">S</option>
+                    <option value="U">U</option>
+                  </select>
+                </label>
+                <label class="grade-field">
+                  <span>H2 subject 2</span>
+                  <select id="grade-h2-2" aria-label="Second H2 subject grade">
+                    <option value="A" selected>A</option>
+                    <option value="B">B</option>
+                    <option value="C">C</option>
+                    <option value="D">D</option>
+                    <option value="E">E</option>
+                    <option value="S">S</option>
+                    <option value="U">U</option>
+                  </select>
+                </label>
+                <label class="grade-field">
+                  <span>H2 subject 3</span>
+                  <select id="grade-h2-3" aria-label="Third H2 subject grade">
+                    <option value="A" selected>A</option>
+                    <option value="B">B</option>
+                    <option value="C">C</option>
+                    <option value="D">D</option>
+                    <option value="E">E</option>
+                    <option value="S">S</option>
+                    <option value="U">U</option>
+                  </select>
+                </label>
+                <label class="grade-field">
+                  <span>GP</span>
+                  <select id="grade-gp" aria-label="General Paper grade">
+                    <option value="A" selected>A</option>
+                    <option value="B">B</option>
+                    <option value="C">C</option>
+                    <option value="D">D</option>
+                    <option value="E">E</option>
+                    <option value="S">S</option>
+                    <option value="U">U</option>
+                  </select>
+                </label>
+                <label class="grade-field">
+                  <span>H1 content</span>
+                  <select id="grade-h1-1" aria-label="H1 content subject grade">
+                    <option value="A" selected>A</option>
+                    <option value="B">B</option>
+                    <option value="C">C</option>
+                    <option value="D">D</option>
+                    <option value="E">E</option>
+                    <option value="S">S</option>
+                    <option value="U">U</option>
+                  </select>
+                </label>
               </div>
-              <div class="readout-item">
-                <span class="readout-label">70-RP (PW = Pass)</span>
-                <strong id="alevel-rp70-text" class="readout-value">70.00 / 70</strong>
-              </div>
-              <div class="readout-item">
-                <span class="readout-label">90-RP (PW = A)</span>
-                <strong id="alevel-rp90-text" class="readout-value">90.00 / 90</strong>
+              <div class="score-readout">
+                <div class="readout-item">
+                  <span id="alevel-profile-label" class="readout-label">Core (3H2 / GP)</span>
+                  <strong id="alevel-profile-text" class="readout-value">AAA / A</strong>
+                </div>
+                <div id="readout-rp70" class="readout-item is-primary-readout">
+                  <span id="alevel-rp70-label" class="readout-label">70-RP (active)</span>
+                  <strong id="alevel-rp70-text" class="readout-value">70.00 / 70</strong>
+                </div>
+                <div id="readout-rp90" class="readout-item is-secondary-readout">
+                  <span id="alevel-rp90-label" class="readout-label">90-RP (PW = A)</span>
+                  <strong id="alevel-rp90-text" class="readout-value">90.00 / 90</strong>
+                </div>
               </div>
             </div>
           </div>
@@ -317,7 +332,7 @@
         <div>
           <h3>How to read these figures</h3>
           <p>
-            <strong>NUS, NTU, and SMU</strong> publish 10th and 90th percentile Indicative Grade Profiles (90% of admitted students scored at or above the 10th percentile). A-Level figures use the 3 H2 and 1 H1 content-subject format (assuming Grade C for GP and PW on the 90-RP scale). Applicants under the revised 70-RP UAS system should focus on the three H2 grades.
+            <strong>NUS, NTU, and SMU</strong> publish 10th and 90th percentile Indicative Grade Profiles (90% of admitted students scored at or above the 10th percentile). Official AY2025/2026 A-Level IGPs use the legacy <code>3 H2 / 1 H1 content</code> format (assuming Grade C for GP and PW on the 90-RP scale). Under the revised <strong>70-RP</strong> system (AY2026/2027 onwards), UAS is computed from <strong>3 H2 + GP</strong> (PW = Pass), with H1 content only counted via rebasing if it improves your score — this guide defaults to 70-RP matching (benchmarking course IGPs at 3 H2 + GP = C, with optional H1 rebasing) and lets you toggle back to legacy 90-RP matching anytime.
           </p>
           <p>
             <strong>SUTD, SIT, SUSS, and UAS</strong> use holistic, aptitude-based, or portfolio admissions and do not publish fixed 10th/90th percentile cut-offs. SIT publishes cluster-level offer bands; SUSS publishes shortlisting and offer rates by Poly GPA (3.00+) and UAS (60+) bands; SUTD admits into a common Freshmore year; and UAS (LASALLE &amp; NAFA, MOE Tuition Grant eligible) evaluates portfolios and auditions.
@@ -362,7 +377,7 @@
     <div id="compare-dialog-body" class="dialog-body"></div>
   </dialog>
 
-  <script src="data.js?v=9"></script>
-  <script src="app.js?v=9"></script>
+  <script src="data.js?v=10"></script>
+  <script src="app.js?v=10"></script>
 </body>
 </html>

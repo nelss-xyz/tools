@@ -29,9 +29,6 @@ jobs:
       - name: Setup Pages
         uses: actions/configure-pages@v5
 
-      - name: Build index.html
-        run: python3 scripts/build_index.py
-
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:

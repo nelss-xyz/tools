@@ -383,13 +383,17 @@ main {
   flex-wrap: wrap;
   align-items: flex-end;
   gap: 1.25rem;
-  flex: 1;
-  min-width: 260px;
+  flex: 1 1 320px;
+  min-width: 0;
+}
+
+.gpa-field input {
+  width: 112px;
 }
 
 .gpa-slider {
-  flex: 1;
-  min-width: 180px;
+  flex: 1 1 180px;
+  min-width: 140px;
   max-width: 320px;
   accent-color: var(--accent);
   margin-bottom: 0.55rem;
@@ -1417,9 +1421,28 @@ main {
     min-width: 0;
   }
 
+  .alevel-main-row,
+  .poly-main-row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 1rem;
+  }
+
   .poly-input-row {
+    flex: 0 0 auto;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.75rem;
     min-width: 0;
     width: 100%;
+  }
+
+  .gpa-slider {
+    flex: 0 0 auto;
+    width: 100%;
+    min-width: 0;
+    max-width: none;
+    margin-bottom: 0;
   }
 
   .toolbar-inputs {

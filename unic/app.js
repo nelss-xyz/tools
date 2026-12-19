@@ -146,9 +146,19 @@
 
   function getUserScores() {
     const profile = formatH2H1(state.h2, state.h1);
-    const rp90 = gradeProfileToRP90(profile);
-    // 70-RP UAS: 3 H2 subjects (max 60) + GP (max 10) = 70
-    const rp70 = state.h2.reduce((acc, g) => acc + (H2_PTS[g] ?? 0), 0) + (H1_PTS[state.gp] ?? 0);
+    const h2Sum = state.h2.reduce((acc, g) => acc + (H2_PTS[g] ?? 0), 0);
+    const h1Pts = H1_PTS[state.h1] ?? 0;
+    const gpPts = H1_PTS[state.gp] ?? 0;
+    const pwPts = H1_PTS.A; // Assume PW = Pass / A (10 pts on 90-RP scale)
+
+    // 90-RP UAS: 3 H2 + H1 content + GP + PW (assumed A = 10)
+    const rp90 = h2Sum + h1Pts + gpPts + pwPts;
+
+    // 70-RP UAS (PW = Pass): 3 H2 + GP, optionally rebasing H1 content if it improves the score
+    const base70 = h2Sum + gpPts;
+    const rebased70 = ((base70 + h1Pts) / 80) * 70;
+    const rp70 = Math.max(base70, rebased70);
+
     return { profile, rp90, rp70, gpa: state.polyGpa };
   }
 

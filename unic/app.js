@@ -36,6 +36,29 @@
     rp90: gradeProfileToRP90(c.aLevel90),
   }));
 
+  const STORAGE_KEY_COMPARE = 'sg-uni-guide:compareIds';
+
+  function loadSavedCompareIds() {
+    try {
+      const raw = window.localStorage.getItem(STORAGE_KEY_COMPARE);
+      if (!raw) return [];
+      const parsed = JSON.parse(raw);
+      if (!Array.isArray(parsed)) return [];
+      const validIds = new Set(ENRICHED.map((c) => c.id));
+      return [...new Set(parsed.filter((id) => typeof id === 'string' && validIds.has(id)))];
+    } catch {
+      return [];
+    }
+  }
+
+  function saveCompareIds() {
+    try {
+      window.localStorage.setItem(STORAGE_KEY_COMPARE, JSON.stringify(state.compareIds));
+    } catch {
+      // Ignore storage quota or private-mode errors
+    }
+  }
+
   // Application state
   const state = {
     activeSection: 'igp', // 'igp' | 'explainers'
@@ -57,8 +80,8 @@
     expDiscipline: 'ALL',
     expSearch: '',
 
-    // Comparison selection (up to 4)
-    compareIds: [],
+    // Comparison selection (persisted in localStorage)
+    compareIds: loadSavedCompareIds(),
   };
 
   // DOM references
@@ -612,6 +635,7 @@
     } else {
       state.compareIds.push(id);
     }
+    saveCompareIds();
     renderCompareTray();
     syncCompareControls();
   }
@@ -871,6 +895,7 @@
     });
     dom.clearCompareBtn.addEventListener('click', () => {
       state.compareIds = [];
+      saveCompareIds();
       renderCompareTray();
       syncCompareControls();
     });

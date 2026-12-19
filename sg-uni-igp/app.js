@@ -1,0 +1,790 @@
+(() => {
+  'use strict';
+
+  const COURSES = window.IGP_COURSES || [];
+
+  // Grade point tables (Singapore GCE A-Level)
+  const H2_PTS = { A: 20, B: 17.5, C: 15, D: 12.5, E: 10, S: 5, U: 0 };
+  const H1_PTS = { A: 10, B: 8.75, C: 7.5, D: 6.25, E: 5, S: 2.5, U: 0 };
+  const GP_PW_BASELINE = 15; // GP = C (7.5) + PW = C (7.5)
+
+  // Scale bounds for the horizontal visual spread bar
+  const RP_MIN = 60;
+  const RP_MAX = 90;
+  const GPA_MIN = 3.10;
+  const GPA_MAX = 4.00;
+
+  function gradeProfileToRP90(profile) {
+    if (!profile || !profile.includes('/')) return null;
+    const [h2Str, h1Str] = profile.split('/');
+    let sum = GP_PW_BASELINE;
+    for (const ch of h2Str) sum += H2_PTS[ch] ?? 0;
+    sum += H1_PTS[h1Str[0]] ?? 0;
+    return sum;
+  }
+
+  function formatH2H1(h2Grades, h1Grade) {
+    const order = ['A', 'B', 'C', 'D', 'E', 'S', 'U'];
+    const sorted = [...h2Grades].sort((a, b) => order.indexOf(a) - order.indexOf(b));
+    return `${sorted.join('')}/${h1Grade}`;
+  }
+
+  // Enrich course objects with precomputed RP values
+  const ENRICHED = COURSES.map((c) => ({
+    ...c,
+    rp10: gradeProfileToRP90(c.aLevel10),
+    rp90: gradeProfileToRP90(c.aLevel90),
+  }));
+
+  // Application state
+  const state = {
+    activeSection: 'igp', // 'igp' | 'explainers'
+    mode: 'alevel',       // 'alevel' | 'poly'
+    h2: ['A', 'A', 'B'],
+    h1: 'C',
+    polyGpa: 3.70,
+    showPin: true,
+
+    // IGP section filters
+    igpUni: 'ALL',
+    igpDiscipline: 'ALL',
+    igpSearch: '',
+    igpSort: 'alevel-desc',
+    igpElig: 'all', // 'all' | 'strong' | 'reach' | 'stretch'
+
+    // Explainers section filters
+    expUni: 'ALL',
+    expDiscipline: 'ALL',
+    expSearch: '',
+
+    // Comparison selection (up to 4)
+    compareIds: [],
+  };
+
+  // DOM references
+  const dom = {
+    switcherBtns: document.querySelectorAll('.switcher-btn'),
+    sectionIgp: document.getElementById('section-igp'),
+    sectionExplainers: document.getElementById('section-explainers'),
+
+    modeBtns: document.querySelectorAll('.mode-btn'),
+    alevelControls: document.getElementById('alevel-controls'),
+    polyControls: document.getElementById('poly-controls'),
+    gradeH21: document.getElementById('grade-h2-1'),
+    gradeH22: document.getElementById('grade-h2-2'),
+    gradeH23: document.getElementById('grade-h2-3'),
+    gradeH11: document.getElementById('grade-h1-1'),
+    alevelProfileText: document.getElementById('alevel-profile-text'),
+    alevelRp90Text: document.getElementById('alevel-rp90-text'),
+    alevelRp70Text: document.getElementById('alevel-rp70-text'),
+
+    polyGpaInput: document.getElementById('poly-gpa-input'),
+    polyGpaSlider: document.getElementById('poly-gpa-slider'),
+    polyGpaText: document.getElementById('poly-gpa-text'),
+    polyPublishedCount: document.getElementById('poly-published-count'),
+
+    eligBtns: document.querySelectorAll('.elig-btn'),
+    countEligAll: document.getElementById('count-elig-all'),
+    countEligStrong: document.getElementById('count-elig-strong'),
+    countEligReach: document.getElementById('count-elig-reach'),
+    countEligStretch: document.getElementById('count-elig-stretch'),
+    toggleUserPin: document.getElementById('toggle-user-pin'),
+
+    igpUniTabs: document.querySelectorAll('.uni-tab'),
+    igpDiscipline: document.getElementById('igp-discipline'),
+    igpSort: document.getElementById('igp-sort'),
+    igpSearch: document.getElementById('igp-search'),
+    igpResultsCount: document.getElementById('igp-results-count'),
+    colSpreadHeader: document.getElementById('col-spread-header'),
+    colSecondaryHeader: document.getElementById('col-secondary-header'),
+    igpTbody: document.getElementById('igp-tbody'),
+    igpEmpty: document.getElementById('igp-empty'),
+    igpResetBtn: document.getElementById('igp-reset-btn'),
+
+    expUniTabs: document.querySelectorAll('.exp-uni-tab'),
+    expDiscipline: document.getElementById('exp-discipline'),
+    expSearch: document.getElementById('exp-search'),
+    expResultsCount: document.getElementById('exp-results-count'),
+    explainersList: document.getElementById('explainers-list'),
+    expEmpty: document.getElementById('exp-empty'),
+    expResetBtn: document.getElementById('exp-reset-btn'),
+
+    compareTray: document.getElementById('compare-tray'),
+    compareTrayList: document.getElementById('compare-tray-list'),
+    clearCompareBtn: document.getElementById('clear-compare-btn'),
+    openCompareBtn: document.getElementById('open-compare-btn'),
+    compareDialog: document.getElementById('compare-dialog'),
+    compareDialogBody: document.getElementById('compare-dialog-body'),
+    closeCompareBtn: document.getElementById('close-compare-btn'),
+  };
+
+  function getUserScores() {
+    const profile = formatH2H1(state.h2, state.h1);
+    const rp90 = gradeProfileToRP90(profile);
+    // 70-RP UAS: 3 H2 subjects (max 60) + GP assumed C (7.5) = max 70 when GP=A (10)
+    const rp70 = state.h2.reduce((acc, g) => acc + (H2_PTS[g] ?? 0), 0) + 7.5;
+    return { profile, rp90, rp70, gpa: state.polyGpa };
+  }
+
+  function getMatchBand(course) {
+    const { rp90, gpa } = getUserScores();
+    if (state.mode === 'alevel') {
+      if (rp90 >= course.rp10) return 'strong';
+      if (rp90 >= course.rp10 - 3.75) return 'reach';
+      return 'stretch';
+    } else {
+      if (course.poly10 === null) return 'na';
+      if (gpa >= course.poly10) return 'strong';
+      if (gpa >= course.poly10 - 0.10) return 'reach';
+      return 'stretch';
+    }
+  }
+
+  function statusLabel(band) {
+    if (band === 'strong') return 'Meets 10th %ile';
+    if (band === 'reach') return 'Within reach';
+    if (band === 'stretch') return 'Above score';
+    return 'Not published';
+  }
+
+  function clampPct(val, min, max) {
+    return Math.max(0, Math.min(100, ((val - min) / (max - min)) * 100));
+  }
+
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  // Populate discipline dropdowns
+  function initDisciplines() {
+    const disciplines = [...new Set(ENRICHED.map((c) => c.discipline))].sort();
+    for (const d of disciplines) {
+      const opt1 = document.createElement('option');
+      opt1.value = d;
+      opt1.textContent = d;
+      dom.igpDiscipline.appendChild(opt1);
+
+      const opt2 = document.createElement('option');
+      opt2.value = d;
+      opt2.textContent = d;
+      dom.expDiscipline.appendChild(opt2);
+    }
+
+    const polyCount = ENRICHED.filter((c) => c.poly10 !== null).length;
+    dom.polyPublishedCount.textContent = `${polyCount} of ${ENRICHED.length} courses`;
+  }
+
+  function updateReadoutAndCounts() {
+    const { profile, rp90, rp70, gpa } = getUserScores();
+    dom.alevelProfileText.textContent = profile;
+    dom.alevelRp90Text.textContent = `${rp90.toFixed(2)} / 90`;
+    dom.alevelRp70Text.textContent = `${rp70.toFixed(2)} / 70`;
+    dom.polyGpaText.textContent = `${gpa.toFixed(2)} / 4.00`;
+
+    let strong = 0;
+    let reach = 0;
+    let stretch = 0;
+    for (const c of ENRICHED) {
+      const b = getMatchBand(c);
+      if (b === 'strong') strong++;
+      else if (b === 'reach') reach++;
+      else if (b === 'stretch') stretch++;
+    }
+
+    dom.countEligAll.textContent = ENRICHED.length;
+    dom.countEligStrong.textContent = strong;
+    dom.countEligReach.textContent = reach;
+    dom.countEligStretch.textContent = stretch;
+  }
+
+  function getFilteredIgpCourses() {
+    const q = state.igpSearch.trim().toLowerCase();
+    const list = ENRICHED.filter((c) => {
+      if (state.igpUni !== 'ALL' && c.uni !== state.igpUni) return false;
+      if (state.igpDiscipline !== 'ALL' && c.discipline !== state.igpDiscipline) return false;
+      if (state.igpElig !== 'all') {
+        const band = getMatchBand(c);
+        if (band !== state.igpElig) return false;
+      }
+      if (q) {
+        const subStr = (c.subMajors || []).join(' ');
+        const hay = `${c.name} ${c.degree} ${c.faculty} ${c.discipline} ${c.uni} ${c.note} ${subStr}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+
+    list.sort((a, b) => {
+      switch (state.igpSort) {
+        case 'alevel-desc':
+          return (b.rp10 - a.rp10) || (b.rp90 - a.rp90) || a.name.localeCompare(b.name);
+        case 'alevel-asc':
+          return (a.rp10 - b.rp10) || (a.rp90 - b.rp90) || a.name.localeCompare(b.name);
+        case 'poly-desc': {
+          const ap = a.poly10 ?? -1;
+          const bp = b.poly10 ?? -1;
+          return (bp - ap) || a.name.localeCompare(b.name);
+        }
+        case 'poly-asc': {
+          const ap = a.poly10 ?? 99;
+          const bp = b.poly10 ?? 99;
+          return (ap - bp) || a.name.localeCompare(b.name);
+        }
+        case 'places-desc':
+          return (b.places - a.places) || a.name.localeCompare(b.name);
+        case 'name-asc':
+        default:
+          return a.name.localeCompare(b.name) || a.uni.localeCompare(b.uni);
+      }
+    });
+
+    return list;
+  }
+
+  function renderIgpTable() {
+    updateReadoutAndCounts();
+    const rows = getFilteredIgpCourses();
+    const { rp90, gpa } = getUserScores();
+
+    if (state.mode === 'alevel') {
+      dom.colSpreadHeader.textContent = 'A-Level spread (10th to 90th)';
+      dom.colSecondaryHeader.textContent = 'Poly GPA';
+    } else {
+      dom.colSpreadHeader.textContent = 'Poly GPA spread (10th to 90th)';
+      dom.colSecondaryHeader.textContent = 'A-Level (10th)';
+    }
+
+    dom.igpResultsCount.textContent = `Showing ${rows.length} of ${ENRICHED.length} courses`;
+
+    if (rows.length === 0) {
+      dom.igpTbody.innerHTML = '';
+      dom.igpEmpty.hidden = false;
+      return;
+    }
+
+    dom.igpEmpty.hidden = true;
+
+    const html = rows
+      .map((c) => {
+        const band = getMatchBand(c);
+        const isChecked = state.compareIds.includes(c.id);
+        const star = c.interview ? '*' : '';
+        const q = state.igpSearch.trim().toLowerCase();
+        let matchedSubHtml = '';
+        if (q && Array.isArray(c.subMajors)) {
+          const matchedSubs = c.subMajors.filter((m) => m.toLowerCase().includes(q));
+          if (matchedSubs.length > 0 && !c.name.toLowerCase().includes(q)) {
+            matchedSubHtml = `<span class="course-submatch">Includes: ${escapeHtml(matchedSubs.slice(0, 3).join(', '))}</span>`;
+          }
+        }
+
+        let spreadHtml = '';
+        let secondaryHtml = '';
+
+        if (state.mode === 'alevel') {
+          const leftPct = clampPct(c.rp10, RP_MIN, RP_MAX);
+          const rightPct = clampPct(c.rp90, RP_MIN, RP_MAX);
+          const widthPct = Math.max(2.5, rightPct - leftPct);
+          const pinPct = clampPct(rp90, RP_MIN, RP_MAX);
+          const labelStr = c.aLevel10 === c.aLevel90 ? `${c.aLevel10}` : `${c.aLevel10} to ${c.aLevel90}`;
+
+          spreadHtml = `
+            <div class="spread-labels">
+              <span class="spread-primary">${escapeHtml(labelStr)}</span>
+              <span class="spread-status status-${band}">${statusLabel(band)}</span>
+            </div>
+            <div class="spread-track" aria-hidden="true">
+              <div class="spread-range band-${band}" style="left:${leftPct.toFixed(1)}%;width:${widthPct.toFixed(1)}%"></div>
+              ${state.showPin ? `<div class="user-score-pin" style="left:${pinPct.toFixed(1)}%"></div>` : ''}
+            </div>
+          `;
+
+          secondaryHtml = c.poly10 !== null
+            ? `<span class="secondary-metric">${c.poly10.toFixed(2)} – ${c.poly90.toFixed(2)}</span>`
+            : `<span class="secondary-metric is-na">—</span>`;
+        } else {
+          if (c.poly10 !== null) {
+            const leftPct = clampPct(c.poly10, GPA_MIN, GPA_MAX);
+            const rightPct = clampPct(c.poly90, GPA_MIN, GPA_MAX);
+            const widthPct = Math.max(2.5, rightPct - leftPct);
+            const pinPct = clampPct(gpa, GPA_MIN, GPA_MAX);
+
+            spreadHtml = `
+              <div class="spread-labels">
+                <span class="spread-primary">${c.poly10.toFixed(2)} to ${c.poly90.toFixed(2)}</span>
+                <span class="spread-status status-${band}">${statusLabel(band)}</span>
+              </div>
+              <div class="spread-track" aria-hidden="true">
+                <div class="spread-range band-${band}" style="left:${leftPct.toFixed(1)}%;width:${widthPct.toFixed(1)}%"></div>
+                ${state.showPin ? `<div class="user-score-pin" style="left:${pinPct.toFixed(1)}%"></div>` : ''}
+              </div>
+            `;
+          } else {
+            spreadHtml = `
+              <div class="spread-labels">
+                <span class="secondary-metric is-na">Sample too small (#)</span>
+              </div>
+            `;
+          }
+
+          secondaryHtml = `<span class="secondary-metric">${escapeHtml(c.aLevel10)}</span>`;
+        }
+
+        return `
+          <tr>
+            <td class="col-compare">
+              <input
+                type="checkbox"
+                class="compare-checkbox"
+                data-compare-id="${c.id}"
+                aria-label="Compare ${escapeHtml(c.uni)} ${escapeHtml(c.name)}"
+                ${isChecked ? 'checked' : ''}
+              >
+            </td>
+            <td>
+              <button type="button" class="course-title-btn" data-jump-explainer="${c.id}">
+                ${escapeHtml(c.name)}${star}
+              </button>
+              <span class="course-faculty">${escapeHtml(c.faculty)}</span>
+              ${matchedSubHtml}
+            </td>
+            <td><span class="uni-badge uni-${c.uni}">${c.uni}</span></td>
+            <td class="spread-cell">${spreadHtml}</td>
+            <td>${secondaryHtml}</td>
+            <td class="places-cell">${c.places.toLocaleString()}</td>
+            <td>
+              <button type="button" class="row-explainer-btn" data-jump-explainer="${c.id}">
+                Explainer
+              </button>
+            </td>
+          </tr>
+        `;
+      })
+      .join('');
+
+    dom.igpTbody.innerHTML = html;
+  }
+
+  function renderExplainers(highlightId = null) {
+    const q = state.expSearch.trim().toLowerCase();
+    const list = ENRICHED.filter((c) => {
+      if (state.expUni !== 'ALL' && c.uni !== state.expUni) return false;
+      if (state.expDiscipline !== 'ALL' && c.discipline !== state.expDiscipline) return false;
+      if (q) {
+        const subStr = (c.subMajors || []).join(' ');
+        const hay = `${c.name} ${c.degree} ${c.faculty} ${c.discipline} ${c.uni} ${c.summary} ${c.careers} ${c.note} ${subStr}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+
+    dom.expResultsCount.textContent = `Showing ${list.length} of ${ENRICHED.length} course explainers`;
+
+    if (list.length === 0) {
+      dom.explainersList.innerHTML = '';
+      dom.expEmpty.hidden = false;
+      return;
+    }
+
+    dom.expEmpty.hidden = true;
+
+    // Group by University + Faculty
+    const groups = new Map();
+    for (const c of list) {
+      const key = `${c.uni}::${c.faculty}`;
+      if (!groups.has(key)) {
+        groups.set(key, { uni: c.uni, faculty: c.faculty, items: [] });
+      }
+      groups.get(key).items.push(c);
+    }
+
+    const html = Array.from(groups.values())
+      .map((grp) => {
+        const itemsHtml = grp.items
+          .map((c) => {
+            const polyStr = c.poly10 !== null ? `${c.poly10.toFixed(2)} – ${c.poly90.toFixed(2)}` : '—';
+            const isCompared = state.compareIds.includes(c.id);
+            const hl = highlightId === c.id ? 'is-highlighted' : '';
+            return `
+              <article class="explainer-item ${hl}" id="exp-${c.id}">
+                <div class="exp-meta-col">
+                  <h4>${escapeHtml(c.name)}${c.interview ? '*' : ''}</h4>
+                  <p class="exp-degree">${escapeHtml(c.degree)}, ${escapeHtml(c.duration)}</p>
+                  <div class="exp-igp-strip">
+                    <div class="exp-igp-stat">
+                      <span>A-Level 10th</span>
+                      <strong>${escapeHtml(c.aLevel10)}</strong>
+                    </div>
+                    <div class="exp-igp-stat">
+                      <span>Poly GPA</span>
+                      <strong>${polyStr}</strong>
+                    </div>
+                  </div>
+                  <div class="exp-actions">
+                    <button type="button" class="row-explainer-btn" data-jump-igp="${c.id}">
+                      View in IGP table
+                    </button>
+                    <button type="button" class="row-explainer-btn" data-toggle-compare="${c.id}">
+                      ${isCompared ? 'In compare' : 'Add to compare'}
+                    </button>
+                  </div>
+                </div>
+                <div class="exp-body-col">
+                  <p class="exp-summary">${escapeHtml(c.summary)}</p>
+                  ${
+                    Array.isArray(c.subMajors) && c.subMajors.length > 0
+                      ? `<div class="exp-submajors">
+                          <span class="exp-submajors-label">Included majors / tracks</span>
+                          <div class="exp-submajors-list">
+                            ${c.subMajors.map((m) => `<span class="submajor-tag">${escapeHtml(m)}</span>`).join('')}
+                          </div>
+                        </div>`
+                      : ''
+                  }
+                  <p class="exp-detail-line"><strong>Typical careers:</strong> ${escapeHtml(c.careers)}</p>
+                  <p class="exp-detail-line"><strong>Intake (AY2025/2026):</strong> ${c.places.toLocaleString()} places</p>
+                  ${c.note ? `<span class="exp-note-tag">${escapeHtml(c.note)}</span>` : ''}
+                </div>
+              </article>
+            `;
+          })
+          .join('');
+
+        return `
+          <div class="explainer-group">
+            <div class="explainer-group-header">
+              <h3 class="explainer-group-title">
+                <span class="uni-badge uni-${grp.uni}">${grp.uni}</span>
+                ${escapeHtml(grp.faculty)}
+              </h3>
+              <span class="explainer-group-count">${grp.items.length} ${grp.items.length === 1 ? 'programme' : 'programmes'}</span>
+            </div>
+            ${itemsHtml}
+          </div>
+        `;
+      })
+      .join('');
+
+    dom.explainersList.innerHTML = html;
+  }
+
+  function renderCompareTray() {
+    if (state.compareIds.length === 0) {
+      dom.compareTray.hidden = true;
+      return;
+    }
+
+    dom.compareTray.hidden = false;
+    const selected = state.compareIds
+      .map((id) => ENRICHED.find((c) => c.id === id))
+      .filter(Boolean);
+
+    dom.compareTrayList.innerHTML = selected
+      .map(
+        (c) => `
+          <span class="tray-chip">
+            ${escapeHtml(c.uni)} ${escapeHtml(c.name)}
+            <button type="button" data-remove-compare="${c.id}" aria-label="Remove ${escapeHtml(c.name)}">×</button>
+          </span>
+        `
+      )
+      .join('');
+
+    dom.openCompareBtn.disabled = selected.length < 2;
+    dom.openCompareBtn.textContent =
+      selected.length < 2 ? 'Select 1 more to compare' : `Compare ${selected.length} courses`;
+  }
+
+  function toggleCompare(id) {
+    const idx = state.compareIds.indexOf(id);
+    if (idx >= 0) {
+      state.compareIds.splice(idx, 1);
+    } else {
+      if (state.compareIds.length >= 4) {
+        state.compareIds.shift();
+      }
+      state.compareIds.push(id);
+    }
+    renderCompareTray();
+    renderIgpTable();
+    if (state.activeSection === 'explainers') {
+      renderExplainers();
+    }
+  }
+
+  function openCompareDialog() {
+    const selected = state.compareIds
+      .map((id) => ENRICHED.find((c) => c.id === id))
+      .filter(Boolean);
+    if (selected.length < 2) return;
+
+    const rows = [
+      { label: 'University', render: (c) => `<span class="uni-badge uni-${c.uni}">${c.uni}</span>` },
+      { label: 'Faculty', render: (c) => escapeHtml(c.faculty) },
+      { label: 'Degree & duration', render: (c) => `${escapeHtml(c.degree)}, ${escapeHtml(c.duration)}` },
+      { label: 'A-Level (10th–90th)', render: (c) => `<strong>${escapeHtml(c.aLevel10)}</strong> to ${escapeHtml(c.aLevel90)}` },
+      { label: 'Poly GPA (10th–90th)', render: (c) => (c.poly10 !== null ? `<strong>${c.poly10.toFixed(2)}</strong> to ${c.poly90.toFixed(2)}` : '—') },
+      { label: 'Cohort places', render: (c) => c.places.toLocaleString() },
+      { label: 'Admissions', render: (c) => (c.note ? escapeHtml(c.note) : c.interview ? 'Interview or assessment required.' : 'Direct academic / ABA admission.') },
+      { label: 'What you study', render: (c) => escapeHtml(c.summary) },
+      { label: 'Typical careers', render: (c) => escapeHtml(c.careers) },
+    ];
+
+    const headerCells = selected.map((c) => `<td><strong>${escapeHtml(c.name)}</strong></td>`).join('');
+    const bodyRows = rows
+      .map(
+        (r) => `
+          <tr>
+            <th scope="row">${r.label}</th>
+            ${selected.map((c) => `<td>${r.render(c)}</td>`).join('')}
+          </tr>
+        `
+      )
+      .join('');
+
+    dom.compareDialogBody.innerHTML = `
+      <table class="compare-grid-table">
+        <thead>
+          <tr>
+            <th scope="col">Course</th>
+            ${headerCells}
+          </tr>
+        </thead>
+        <tbody>${bodyRows}</tbody>
+      </table>
+    `;
+
+    dom.compareDialog.showModal();
+  }
+
+  function switchSection(sectionName, highlightId = null) {
+    state.activeSection = sectionName;
+
+    dom.switcherBtns.forEach((btn) => {
+      const active = btn.dataset.section === sectionName;
+      btn.classList.toggle('is-active', active);
+      btn.setAttribute('aria-pressed', String(active));
+    });
+
+    dom.sectionIgp.hidden = sectionName !== 'igp';
+    dom.sectionExplainers.hidden = sectionName !== 'explainers';
+
+    if (sectionName === 'explainers') {
+      renderExplainers(highlightId);
+      if (highlightId) {
+        requestAnimationFrame(() => {
+          const el = document.getElementById(`exp-${highlightId}`);
+          if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        });
+      }
+    } else {
+      renderIgpTable();
+    }
+  }
+
+  // Event bindings
+  function bindEvents() {
+    // Top section switcher
+    dom.switcherBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        switchSection(btn.dataset.section);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    });
+
+    // Qualification mode toggle
+    dom.modeBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.mode = btn.dataset.mode;
+        dom.modeBtns.forEach((b) => {
+          const active = b.dataset.mode === state.mode;
+          b.classList.toggle('is-active', active);
+          b.setAttribute('aria-selected', String(active));
+        });
+        dom.alevelControls.hidden = state.mode !== 'alevel';
+        dom.polyControls.hidden = state.mode !== 'poly';
+        // Adjust default sort if user hasn't explicitly chosen alphabetical/places
+        if (state.mode === 'poly' && state.igpSort.startsWith('alevel')) {
+          state.igpSort = 'poly-desc';
+          dom.igpSort.value = 'poly-desc';
+        } else if (state.mode === 'alevel' && state.igpSort.startsWith('poly')) {
+          state.igpSort = 'alevel-desc';
+          dom.igpSort.value = 'alevel-desc';
+        }
+        renderIgpTable();
+      });
+    });
+
+    // A-Level grade selects
+    [dom.gradeH21, dom.gradeH22, dom.gradeH23].forEach((sel, idx) => {
+      sel.addEventListener('change', () => {
+        state.h2[idx] = sel.value;
+        renderIgpTable();
+      });
+    });
+    dom.gradeH11.addEventListener('change', () => {
+      state.h1 = dom.gradeH11.value;
+      renderIgpTable();
+    });
+
+    // Poly GPA input & slider sync
+    dom.polyGpaSlider.addEventListener('input', () => {
+      state.polyGpa = parseFloat(dom.polyGpaSlider.value);
+      dom.polyGpaInput.value = state.polyGpa.toFixed(2);
+      renderIgpTable();
+    });
+    dom.polyGpaInput.addEventListener('input', () => {
+      const parsed = parseFloat(dom.polyGpaInput.value);
+      if (!Number.isNaN(parsed)) {
+        state.polyGpa = Math.max(2.5, Math.min(4.0, parsed));
+        dom.polyGpaSlider.value = Math.max(3.0, state.polyGpa).toFixed(2);
+        renderIgpTable();
+      }
+    });
+
+    // Eligibility filter pills
+    dom.eligBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.igpElig = btn.dataset.elig;
+        dom.eligBtns.forEach((b) => b.classList.toggle('is-active', b.dataset.elig === state.igpElig));
+        renderIgpTable();
+      });
+    });
+
+    dom.toggleUserPin.addEventListener('change', () => {
+      state.showPin = dom.toggleUserPin.checked;
+      renderIgpTable();
+    });
+
+    // IGP filters
+    dom.igpUniTabs.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.igpUni = btn.dataset.uni;
+        dom.igpUniTabs.forEach((b) => b.classList.toggle('is-active', b.dataset.uni === state.igpUni));
+        renderIgpTable();
+      });
+    });
+    dom.igpDiscipline.addEventListener('change', () => {
+      state.igpDiscipline = dom.igpDiscipline.value;
+      renderIgpTable();
+    });
+    dom.igpSort.addEventListener('change', () => {
+      state.igpSort = dom.igpSort.value;
+      renderIgpTable();
+    });
+    dom.igpSearch.addEventListener('input', () => {
+      state.igpSearch = dom.igpSearch.value;
+      renderIgpTable();
+    });
+    dom.igpResetBtn.addEventListener('click', () => {
+      state.igpUni = 'ALL';
+      state.igpDiscipline = 'ALL';
+      state.igpSearch = '';
+      state.igpElig = 'all';
+      dom.igpUniTabs.forEach((b) => b.classList.toggle('is-active', b.dataset.uni === 'ALL'));
+      dom.eligBtns.forEach((b) => b.classList.toggle('is-active', b.dataset.elig === 'all'));
+      dom.igpDiscipline.value = 'ALL';
+      dom.igpSearch.value = '';
+      renderIgpTable();
+    });
+
+    // IGP table delegation (compare checkbox & jump to explainer)
+    dom.igpTbody.addEventListener('change', (e) => {
+      const cb = e.target.closest('.compare-checkbox');
+      if (cb) toggleCompare(cb.dataset.compareId);
+    });
+    dom.igpTbody.addEventListener('click', (e) => {
+      const jumpBtn = e.target.closest('[data-jump-explainer]');
+      if (jumpBtn) {
+        const id = jumpBtn.dataset.jumpExplainer;
+        // Clear explainer filters so the target course is guaranteed visible
+        state.expUni = 'ALL';
+        state.expDiscipline = 'ALL';
+        state.expSearch = '';
+        dom.expUniTabs.forEach((b) => b.classList.toggle('is-active', b.dataset.uni === 'ALL'));
+        dom.expDiscipline.value = 'ALL';
+        dom.expSearch.value = '';
+        switchSection('explainers', id);
+      }
+    });
+
+    // Explainers filters
+    dom.expUniTabs.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.expUni = btn.dataset.uni;
+        dom.expUniTabs.forEach((b) => b.classList.toggle('is-active', b.dataset.uni === state.expUni));
+        renderExplainers();
+      });
+    });
+    dom.expDiscipline.addEventListener('change', () => {
+      state.expDiscipline = dom.expDiscipline.value;
+      renderExplainers();
+    });
+    dom.expSearch.addEventListener('input', () => {
+      state.expSearch = dom.expSearch.value;
+      renderExplainers();
+    });
+    dom.expResetBtn.addEventListener('click', () => {
+      state.expUni = 'ALL';
+      state.expDiscipline = 'ALL';
+      state.expSearch = '';
+      dom.expUniTabs.forEach((b) => b.classList.toggle('is-active', b.dataset.uni === 'ALL'));
+      dom.expDiscipline.value = 'ALL';
+      dom.expSearch.value = '';
+      renderExplainers();
+    });
+
+    // Explainers list delegation (jump to IGP & add to compare)
+    dom.explainersList.addEventListener('click', (e) => {
+      const jumpIgp = e.target.closest('[data-jump-igp]');
+      if (jumpIgp) {
+        const course = ENRICHED.find((c) => c.id === jumpIgp.dataset.jumpIgp);
+        if (course) {
+          state.igpUni = course.uni;
+          state.igpDiscipline = 'ALL';
+          state.igpElig = 'all';
+          state.igpSearch = course.name;
+          dom.igpUniTabs.forEach((b) => b.classList.toggle('is-active', b.dataset.uni === course.uni));
+          dom.eligBtns.forEach((b) => b.classList.toggle('is-active', b.dataset.elig === 'all'));
+          dom.igpDiscipline.value = 'ALL';
+          dom.igpSearch.value = course.name;
+          switchSection('igp');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+        return;
+      }
+
+      const cmpBtn = e.target.closest('[data-toggle-compare]');
+      if (cmpBtn) {
+        toggleCompare(cmpBtn.dataset.toggleCompare);
+      }
+    });
+
+    // Compare tray & modal
+    dom.compareTrayList.addEventListener('click', (e) => {
+      const rm = e.target.closest('[data-remove-compare]');
+      if (rm) toggleCompare(rm.dataset.removeCompare);
+    });
+    dom.clearCompareBtn.addEventListener('click', () => {
+      state.compareIds = [];
+      renderCompareTray();
+      renderIgpTable();
+      if (state.activeSection === 'explainers') renderExplainers();
+    });
+    dom.openCompareBtn.addEventListener('click', openCompareDialog);
+    dom.closeCompareBtn.addEventListener('click', () => dom.compareDialog.close());
+    dom.compareDialog.addEventListener('click', (e) => {
+      if (e.target === dom.compareDialog) dom.compareDialog.close();
+    });
+  }
+
+  // Initialise
+  initDisciplines();
+  bindEvents();
+  renderIgpTable();
+  renderCompareTray();
+})();

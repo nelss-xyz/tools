@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Singapore Big 3 University IGP &amp; Course Guide (AY2025/2026)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="header-copy">
+        <h1>Singapore Big 3 University Guide</h1>
+        <p class="header-lead">
+          All 77 undergraduate programmes across NUS, NTU, and SMU with official AY2025/2026 Indicative Grade Profiles and plain-English course explainers.
+        </p>
+      </div>
+      <nav class="section-switcher" aria-label="Primary sections">
+        <button type="button" class="switcher-btn is-active" data-section="igp" aria-pressed="true">
+          Indicative Grade Profiles
+          <span class="switcher-count">77</span>
+        </button>
+        <button type="button" class="switcher-btn" data-section="explainers" aria-pressed="false">
+          Course Explainers
+          <span class="switcher-count">77</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content" class="container">
+    <!-- =================================================================== -->
+    <!-- SECTION 1: INDICATIVE GRADE PROFILES (IGP)                          -->
+    <!-- =================================================================== -->
+    <section id="section-igp" class="page-section is-active" aria-labelledby="igp-heading">
+      <h2 id="igp-heading" class="visually-hidden">Indicative Grade Profiles</h2>
+
+      <!-- Live Eligibility Matcher -->
+      <div class="matcher-panel" aria-label="Score eligibility matcher">
+        <div class="matcher-top">
+          <div class="matcher-heading-group">
+            <h3 class="matcher-title">Check where your grades sit</h3>
+            <p class="matcher-desc">
+              Enter your A-Level grades or Polytechnic GPA to place a marker across every course’s 10th–90th percentile spread.
+            </p>
+          </div>
+          <div class="mode-toggle" role="tablist" aria-label="Qualification track">
+            <button type="button" class="mode-btn is-active" data-mode="alevel" role="tab" aria-selected="true">
+              A-Level (3H2 / 1H1)
+            </button>
+            <button type="button" class="mode-btn" data-mode="poly" role="tab" aria-selected="false">
+              Polytechnic GPA
+            </button>
+          </div>
+        </div>
+
+        <div class="matcher-controls">
+          <!-- A-Level Controls -->
+          <div id="alevel-controls" class="track-controls">
+            <div class="grade-selectors">
+              <label class="grade-field">
+                <span>H2 subject 1</span>
+                <select id="grade-h2-1" aria-label="First H2 subject grade">
+                  <option value="A" selected>A</option>
+                  <option value="B">B</option>
+                  <option value="C">C</option>
+                  <option value="D">D</option>
+                  <option value="E">E</option>
+                  <option value="S">S</option>
+                  <option value="U">U</option>
+                </select>
+              </label>
+              <label class="grade-field">
+                <span>H2 subject 2</span>
+                <select id="grade-h2-2" aria-label="Second H2 subject grade">
+                  <option value="A" selected>A</option>
+                  <option value="B">B</option>
+                  <option value="C">C</option>
+                  <option value="D">D</option>
+                  <option value="E">E</option>
+                  <option value="S">S</option>
+                  <option value="U">U</option>
+                </select>
+              </label>
+              <label class="grade-field">
+                <span>H2 subject 3</span>
+                <select id="grade-h2-3" aria-label="Third H2 subject grade">
+                  <option value="A">A</option>
+                  <option value="B" selected>B</option>
+                  <option value="C">C</option>
+                  <option value="D">D</option>
+                  <option value="E">E</option>
+                  <option value="S">S</option>
+                  <option value="U">U</option>
+                </select>
+              </label>
+              <label class="grade-field">
+                <span>H1 content</span>
+                <select id="grade-h1-1" aria-label="H1 content subject grade">
+                  <option value="A">A</option>
+                  <option value="B">B</option>
+                  <option value="C" selected>C</option>
+                  <option value="D">D</option>
+                  <option value="E">E</option>
+                  <option value="S">S</option>
+                  <option value="U">U</option>
+                </select>
+              </label>
+            </div>
+            <div class="score-readout">
+              <div class="readout-item">
+                <span class="readout-label">Profile</span>
+                <strong id="alevel-profile-text" class="readout-value">AAB/C</strong>
+              </div>
+              <div class="readout-item">
+                <span class="readout-label">90-RP basis (GP &amp; PW = C)</span>
+                <strong id="alevel-rp90-text" class="readout-value">80.00 / 90</strong>
+              </div>
+              <div class="readout-item">
+                <span class="readout-label">70-RP basis (3H2 + GP = C)</span>
+                <strong id="alevel-rp70-text" class="readout-value">63.50 / 70</strong>
+              </div>
+            </div>
+          </div>
+
+          <!-- Poly GPA Controls -->
+          <div id="poly-controls" class="track-controls" hidden>
+            <div class="poly-input-row">
+              <label class="gpa-field" for="poly-gpa-input">
+                <span>Cumulative GPA (4.00 scale)</span>
+                <input id="poly-gpa-input" type="number" min="2.50" max="4.00" step="0.01" value="3.70">
+              </label>
+              <input id="poly-gpa-slider" class="gpa-slider" type="range" min="3.00" max="4.00" step="0.01" value="3.70" aria-label="Polytechnic GPA slider">
+            </div>
+            <div class="score-readout">
+              <div class="readout-item">
+                <span class="readout-label">Selected GPA</span>
+                <strong id="poly-gpa-text" class="readout-value">3.70 / 4.00</strong>
+              </div>
+              <div class="readout-item">
+                <span class="readout-label">Published poly data</span>
+                <strong id="poly-published-count" class="readout-value">61 of 77 courses</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Eligibility Quick Filters -->
+        <div class="eligibility-bar" role="group" aria-label="Filter by grade match">
+          <button type="button" class="elig-btn is-active" data-elig="all">
+            All courses <span class="elig-count" id="count-elig-all">77</span>
+          </button>
+          <button type="button" class="elig-btn" data-elig="strong">
+            <span class="dot dot-strong" aria-hidden="true"></span>
+            Meets 10th percentile <span class="elig-count" id="count-elig-strong">0</span>
+          </button>
+          <button type="button" class="elig-btn" data-elig="reach">
+            <span class="dot dot-reach" aria-hidden="true"></span>
+            Within reach <span class="elig-count" id="count-elig-reach">0</span>
+          </button>
+          <button type="button" class="elig-btn" data-elig="stretch">
+            <span class="dot dot-stretch" aria-hidden="true"></span>
+            Above your score <span class="elig-count" id="count-elig-stretch">0</span>
+          </button>
+          <label class="toggle-pin-label">
+            <input type="checkbox" id="toggle-user-pin" checked>
+            Show score marker on bars
+          </label>
+        </div>
+      </div>
+
+      <!-- Filter & Sort Bar -->
+      <div class="toolbar">
+        <div class="uni-tabs" role="group" aria-label="Filter by university">
+          <button type="button" class="uni-tab is-active" data-uni="ALL">All (77)</button>
+          <button type="button" class="uni-tab" data-uni="NUS">NUS (21)</button>
+          <button type="button" class="uni-tab" data-uni="NTU">NTU (46)</button>
+          <button type="button" class="uni-tab" data-uni="SMU">SMU (10)</button>
+        </div>
+
+        <div class="toolbar-inputs">
+          <label class="visually-hidden" for="igp-discipline">Filter by discipline</label>
+          <select id="igp-discipline" class="control-select">
+            <option value="ALL">All disciplines</option>
+          </select>
+
+          <label class="visually-hidden" for="igp-sort">Sort courses</label>
+          <select id="igp-sort" class="control-select">
+            <option value="alevel-desc">Sort: A-Level 10th (highest first)</option>
+            <option value="alevel-asc">Sort: A-Level 10th (lowest first)</option>
+            <option value="poly-desc">Sort: Poly GPA 10th (highest first)</option>
+            <option value="poly-asc">Sort: Poly GPA 10th (lowest first)</option>
+            <option value="places-desc">Sort: Cohort intake (largest first)</option>
+            <option value="name-asc">Sort: Course name (A–Z)</option>
+          </select>
+
+          <label class="visually-hidden" for="igp-search">Search courses</label>
+          <input id="igp-search" type="search" class="control-search" placeholder="Search course, major, or faculty">
+        </div>
+      </div>
+
+      <!-- Results Summary & Legend -->
+      <div class="ledger-meta">
+        <p id="igp-results-count" class="results-summary">Showing 77 courses</p>
+        <div class="legend" aria-label="Table legend">
+          <span class="legend-item"><span class="legend-bar"></span> 10th to 90th percentile spread</span>
+          <span class="legend-item"><span class="legend-pin"></span> Your score</span>
+          <span class="legend-item"><span class="legend-star">*</span> Interview, test, or portfolio</span>
+        </div>
+      </div>
+
+      <!-- IGP Ledger Table -->
+      <div class="ledger-wrap">
+        <table class="igp-table">
+          <thead>
+            <tr>
+              <th scope="col" class="col-compare"><span class="visually-hidden">Compare</span></th>
+              <th scope="col" class="col-course">Programme</th>
+              <th scope="col" class="col-uni">University</th>
+              <th scope="col" class="col-spread" id="col-spread-header">A-Level spread (10th to 90th)</th>
+              <th scope="col" class="col-poly" id="col-secondary-header">Poly GPA</th>
+              <th scope="col" class="col-places">Places</th>
+              <th scope="col" class="col-action"><span class="visually-hidden">Explainer</span></th>
+            </tr>
+          </thead>
+          <tbody id="igp-tbody"></tbody>
+        </table>
+      </div>
+
+      <div id="igp-empty" class="empty-state" hidden>
+        <p>No courses match the active filters.</p>
+        <button type="button" id="igp-reset-btn" class="text-action-btn">Reset all filters</button>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- SECTION 2: COURSE EXPLAINERS                                        -->
+    <!-- =================================================================== -->
+    <section id="section-explainers" class="page-section" aria-labelledby="explainers-heading" hidden>
+      <div class="explainers-intro">
+        <h2 id="explainers-heading">Course Explainers</h2>
+        <p>
+          What each undergraduate programme actually teaches, the typical career pathways graduates pursue, and key admissions requirements across NUS, NTU, and SMU.
+        </p>
+      </div>
+
+      <!-- Explainer Filter Bar -->
+      <div class="toolbar">
+        <div class="uni-tabs" role="group" aria-label="Filter explainers by university">
+          <button type="button" class="exp-uni-tab is-active" data-uni="ALL">All (77)</button>
+          <button type="button" class="exp-uni-tab" data-uni="NUS">NUS (21)</button>
+          <button type="button" class="exp-uni-tab" data-uni="NTU">NTU (46)</button>
+          <button type="button" class="exp-uni-tab" data-uni="SMU">SMU (10)</button>
+        </div>
+
+        <div class="toolbar-inputs">
+          <label class="visually-hidden" for="exp-discipline">Filter explainers by discipline</label>
+          <select id="exp-discipline" class="control-select">
+            <option value="ALL">All disciplines</option>
+          </select>
+
+          <label class="visually-hidden" for="exp-search">Search course explainers</label>
+          <input id="exp-search" type="search" class="control-search" placeholder="Search course, topic, or career">
+        </div>
+      </div>
+
+      <div class="ledger-meta">
+        <p id="exp-results-count" class="results-summary">Showing 77 course explainers</p>
+      </div>
+
+      <div id="explainers-list" class="explainers-container"></div>
+
+      <div id="exp-empty" class="empty-state" hidden>
+        <p>No course explainers match your search.</p>
+        <button type="button" id="exp-reset-btn" class="text-action-btn">Reset explainer filters</button>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- METHODOLOGY & OFFICIAL SOURCES FOOTER                               -->
+    <!-- =================================================================== -->
+    <footer class="site-footer">
+      <div class="footer-grid">
+        <div>
+          <h3>How to read these figures</h3>
+          <p>
+            The 10th percentile indicates that 90% of students offered a place in AY2025/2026 scored at or above that grade or GPA. The 90th percentile marks the upper tenth of the cohort. Figures include Aptitude-Based Admissions (ABA) offers and are not hard cut-offs.
+          </p>
+          <p>
+            Official AY2025/2026 A-Level profiles use the 3 H2 and 1 H1 content-subject format (assuming Grade C for General Paper and Project Work on the 90-RP scale). Applicants under the revised 70-RP UAS system should pay closest attention to the three H2 grades. A dash (—) in Polytechnic GPA indicates too few polytechnic applicants were admitted to publish a representative sample.
+          </p>
+        </div>
+        <div>
+          <h3>Official sources</h3>
+          <ul class="source-list">
+            <li><a href="https://www.nus.edu.sg/oam/admissions/indicative-grade-profile" target="_blank" rel="noopener noreferrer">NUS Office of Admissions — Indicative Grade Profile</a></li>
+            <li><a href="https://www.ntu.edu.sg/admissions/undergraduate/important-links/indicative-grade-profile" target="_blank" rel="noopener noreferrer">NTU Undergraduate Admissions — Indicative Grade Profile</a></li>
+            <li><a href="https://admissions.smu.edu.sg/admissions-requirements/indicative-grade-profile" target="_blank" rel="noopener noreferrer">SMU Undergraduate Admissions — Indicative Grade Profile</a></li>
+          </ul>
+          <p class="footer-note">
+            Note: NUS Yong Siew Toh Conservatory of Music assesses applicants by audition and does not publish a numeric IGP.
+          </p>
+        </div>
+      </div>
+    </footer>
+  </main>
+
+  <!-- Sticky Compare Tray -->
+  <div id="compare-tray" class="compare-tray" hidden aria-live="polite">
+    <div class="container compare-tray-inner">
+      <div class="compare-tray-list" id="compare-tray-list"></div>
+      <div class="compare-tray-actions">
+        <button type="button" id="clear-compare-btn" class="secondary-btn">Clear</button>
+        <button type="button" id="open-compare-btn" class="primary-btn">Compare selected</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Side-by-Side Comparison Modal -->
+  <dialog id="compare-dialog" class="compare-dialog" aria-labelledby="compare-dialog-title">
+    <div class="dialog-header">
+      <h2 id="compare-dialog-title">Course comparison</h2>
+      <button type="button" id="close-compare-btn" class="secondary-btn">Close</button>
+    </div>
+    <div id="compare-dialog-body" class="dialog-body"></div>
+  </dialog>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

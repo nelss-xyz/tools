@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Singapore Big 3 University IGP &amp; Course Guide (AY2025/2026)</title>
+  <title>Singapore University Guide — IGPs &amp; Course Explainers (AY2025/2026)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -15,19 +15,19 @@
   <header class="site-header">
     <div class="container header-inner">
       <div class="header-copy">
-        <h1>Singapore Big 3 University Guide</h1>
+        <h1>Singapore University Guide</h1>
         <p class="header-lead">
-          All 77 undergraduate programmes across NUS, NTU, and SMU with official AY2025/2026 Indicative Grade Profiles and plain-English course explainers.
+          All 7 publicly funded universities in Singapore — NUS, NTU, SMU, SUTD, SIT, SUSS, and UAS — with AY2025/2026 Indicative Grade Profiles and plain-English course explainers.
         </p>
       </div>
       <nav class="section-switcher" aria-label="Primary sections">
         <button type="button" class="switcher-btn is-active" data-section="igp" aria-pressed="true">
           Indicative Grade Profiles
-          <span class="switcher-count">77</span>
+          <span class="switcher-count">103</span>
         </button>
         <button type="button" class="switcher-btn" data-section="explainers" aria-pressed="false">
           Course Explainers
-          <span class="switcher-count">77</span>
+          <span class="switcher-count">103</span>
         </button>
       </nav>
     </div>
@@ -46,7 +46,7 @@
           <div class="matcher-heading-group">
             <h3 class="matcher-title">Check where your grades sit</h3>
             <p class="matcher-desc">
-              Enter your A-Level grades or Polytechnic GPA to place a marker across every course’s 10th–90th percentile spread.
+              Enter your A-Level grades or Polytechnic GPA to place a marker across NUS, NTU, and SMU percentile spreads, and view your matching band for SIT and SUSS.
             </p>
           </div>
           <div class="mode-toggle" role="tablist" aria-label="Qualification track">
@@ -153,7 +153,7 @@
         <!-- Eligibility Quick Filters -->
         <div class="eligibility-bar" role="group" aria-label="Filter by grade match">
           <button type="button" class="elig-btn is-active" data-elig="all">
-            All courses <span class="elig-count" id="count-elig-all">77</span>
+            All <span class="elig-count" id="count-elig-all">103</span>
           </button>
           <button type="button" class="elig-btn" data-elig="strong">
             <span class="dot dot-strong" aria-hidden="true"></span>
@@ -167,6 +167,10 @@
             <span class="dot dot-stretch" aria-hidden="true"></span>
             Above your score <span class="elig-count" id="count-elig-stretch">0</span>
           </button>
+          <button type="button" class="elig-btn" data-elig="holistic">
+            <span class="dot dot-holistic" aria-hidden="true"></span>
+            Holistic / banded <span class="elig-count" id="count-elig-holistic">26</span>
+          </button>
           <label class="toggle-pin-label">
             <input type="checkbox" id="toggle-user-pin" checked>
             Show score marker on bars
@@ -177,10 +181,14 @@
       <!-- Filter & Sort Bar -->
       <div class="toolbar">
         <div class="uni-tabs" role="group" aria-label="Filter by university">
-          <button type="button" class="uni-tab is-active" data-uni="ALL">All (77)</button>
+          <button type="button" class="uni-tab is-active" data-uni="ALL">All (103)</button>
           <button type="button" class="uni-tab" data-uni="NUS">NUS (21)</button>
           <button type="button" class="uni-tab" data-uni="NTU">NTU (46)</button>
           <button type="button" class="uni-tab" data-uni="SMU">SMU (10)</button>
+          <button type="button" class="uni-tab" data-uni="SUTD">SUTD (5)</button>
+          <button type="button" class="uni-tab" data-uni="SIT">SIT (5)</button>
+          <button type="button" class="uni-tab" data-uni="SUSS">SUSS (10)</button>
+          <button type="button" class="uni-tab" data-uni="UAS">UAS (6)</button>
         </div>
 
         <div class="toolbar-inputs">
@@ -245,17 +253,21 @@
       <div class="explainers-intro">
         <h2 id="explainers-heading">Course Explainers</h2>
         <p>
-          What each undergraduate programme actually teaches, the typical career pathways graduates pursue, and key admissions requirements across NUS, NTU, and SMU.
+          What each undergraduate programme or cluster actually teaches, the typical career pathways graduates pursue, and key admissions requirements across all 7 publicly funded universities in Singapore.
         </p>
       </div>
 
       <!-- Explainer Filter Bar -->
       <div class="toolbar">
         <div class="uni-tabs" role="group" aria-label="Filter explainers by university">
-          <button type="button" class="exp-uni-tab is-active" data-uni="ALL">All (77)</button>
+          <button type="button" class="exp-uni-tab is-active" data-uni="ALL">All (103)</button>
           <button type="button" class="exp-uni-tab" data-uni="NUS">NUS (21)</button>
           <button type="button" class="exp-uni-tab" data-uni="NTU">NTU (46)</button>
           <button type="button" class="exp-uni-tab" data-uni="SMU">SMU (10)</button>
+          <button type="button" class="exp-uni-tab" data-uni="SUTD">SUTD (5)</button>
+          <button type="button" class="exp-uni-tab" data-uni="SIT">SIT (5)</button>
+          <button type="button" class="exp-uni-tab" data-uni="SUSS">SUSS (10)</button>
+          <button type="button" class="exp-uni-tab" data-uni="UAS">UAS (6)</button>
         </div>
 
         <div class="toolbar-inputs">
@@ -289,10 +301,10 @@
         <div>
           <h3>How to read these figures</h3>
           <p>
-            The 10th percentile indicates that 90% of students offered a place in AY2025/2026 scored at or above that grade or GPA. The 90th percentile marks the upper tenth of the cohort. Figures include Aptitude-Based Admissions (ABA) offers and are not hard cut-offs.
+            <strong>NUS, NTU, and SMU</strong> publish 10th and 90th percentile Indicative Grade Profiles (90% of admitted students scored at or above the 10th percentile). A-Level figures use the 3 H2 and 1 H1 content-subject format (assuming Grade C for GP and PW on the 90-RP scale). Applicants under the revised 70-RP UAS system should focus on the three H2 grades.
           </p>
           <p>
-            Official AY2025/2026 A-Level profiles use the 3 H2 and 1 H1 content-subject format (assuming Grade C for General Paper and Project Work on the 90-RP scale). Applicants under the revised 70-RP UAS system should pay closest attention to the three H2 grades. A dash (—) in Polytechnic GPA indicates too few polytechnic applicants were admitted to publish a representative sample.
+            <strong>SUTD, SIT, SUSS, and UAS</strong> use holistic, aptitude-based, or portfolio admissions and do not publish fixed 10th/90th percentile cut-offs. SIT publishes cluster-level offer bands; SUSS publishes shortlisting and offer rates by Poly GPA (3.00+) and UAS (60+) bands; SUTD admits into a common Freshmore year; and UAS (LASALLE &amp; NAFA, MOE Tuition Grant eligible) evaluates portfolios and auditions.
           </p>
         </div>
         <div>
@@ -301,6 +313,10 @@
             <li><a href="https://www.nus.edu.sg/oam/admissions/indicative-grade-profile" target="_blank" rel="noopener noreferrer">NUS Office of Admissions — Indicative Grade Profile</a></li>
             <li><a href="https://www.ntu.edu.sg/admissions/undergraduate/important-links/indicative-grade-profile" target="_blank" rel="noopener noreferrer">NTU Undergraduate Admissions — Indicative Grade Profile</a></li>
             <li><a href="https://admissions.smu.edu.sg/admissions-requirements/indicative-grade-profile" target="_blank" rel="noopener noreferrer">SMU Undergraduate Admissions — Indicative Grade Profile</a></li>
+            <li><a href="https://www.sutd.edu.sg/admissions/undergraduate/admission-requirements/singapore-cambridge-gce-a-level" target="_blank" rel="noopener noreferrer">SUTD Admissions — Academic Profile &amp; Requirements</a></li>
+            <li><a href="https://www.singaporetech.edu.sg/admissions/undergraduate/indicative-grade-profile" target="_blank" rel="noopener noreferrer">SIT Admissions — Indicative Grade Profile</a></li>
+            <li><a href="https://www.suss.edu.sg/admissions/application-process/indicative-grade-profile-igp" target="_blank" rel="noopener noreferrer">SUSS Admissions — Full-Time Undergraduate IGP</a></li>
+            <li><a href="https://www.uas.edu.sg/programmes/" target="_blank" rel="noopener noreferrer">University of the Arts Singapore (LASALLE &amp; NAFA)</a></li>
           </ul>
           <p class="footer-note">
             Note: NUS Yong Siew Toh Conservatory of Music assesses applicants by audition and does not publish a numeric IGP.

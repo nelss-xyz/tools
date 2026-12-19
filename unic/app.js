@@ -88,6 +88,7 @@
     countEligStrong: document.getElementById('count-elig-strong'),
     countEligReach: document.getElementById('count-elig-reach'),
     countEligStretch: document.getElementById('count-elig-stretch'),
+    countEligHolistic: document.getElementById('count-elig-holistic'),
     toggleUserPin: document.getElementById('toggle-user-pin'),
 
     igpUniTabs: document.querySelectorAll('.uni-tab'),
@@ -126,7 +127,12 @@
     return { profile, rp90, rp70, gpa: state.polyGpa };
   }
 
+  function isHolistic(course) {
+    return Boolean(course.igpType && course.igpType !== 'percentile');
+  }
+
   function getMatchBand(course) {
+    if (isHolistic(course)) return 'holistic';
     const { rp90, gpa } = getUserScores();
     if (state.mode === 'alevel') {
       if (rp90 >= course.rp10) return 'strong';
@@ -188,17 +194,20 @@
     let strong = 0;
     let reach = 0;
     let stretch = 0;
+    let holistic = 0;
     for (const c of ENRICHED) {
       const b = getMatchBand(c);
       if (b === 'strong') strong++;
       else if (b === 'reach') reach++;
       else if (b === 'stretch') stretch++;
+      else if (b === 'holistic') holistic++;
     }
 
     dom.countEligAll.textContent = ENRICHED.length;
     dom.countEligStrong.textContent = strong;
     dom.countEligReach.textContent = reach;
     dom.countEligStretch.textContent = stretch;
+    if (dom.countEligHolistic) dom.countEligHolistic.textContent = holistic;
   }
 
   function getFilteredIgpCourses() {
@@ -220,10 +229,16 @@
 
     list.sort((a, b) => {
       switch (state.igpSort) {
-        case 'alevel-desc':
-          return (b.rp10 - a.rp10) || (b.rp90 - a.rp90) || a.name.localeCompare(b.name);
-        case 'alevel-asc':
-          return (a.rp10 - b.rp10) || (a.rp90 - b.rp90) || a.name.localeCompare(b.name);
+        case 'alevel-desc': {
+          const ar = a.rp10 ?? -1;
+          const br = b.rp10 ?? -1;
+          return (br - ar) || ((b.rp90 ?? -1) - (a.rp90 ?? -1)) || a.name.localeCompare(b.name);
+        }
+        case 'alevel-asc': {
+          const ar = a.rp10 ?? 999;
+          const br = b.rp10 ?? 999;
+          return (ar - br) || ((a.rp90 ?? 999) - (b.rp90 ?? 999)) || a.name.localeCompare(b.name);
+        }
         case 'poly-desc': {
           const ap = a.poly10 ?? -1;
           const bp = b.poly10 ?? -1;
@@ -235,7 +250,7 @@
           return (ap - bp) || a.name.localeCompare(b.name);
         }
         case 'places-desc':
-          return (b.places - a.places) || a.name.localeCompare(b.name);
+          return ((b.places ?? -1) - (a.places ?? -1)) || a.name.localeCompare(b.name);
         case 'name-asc':
         default:
           return a.name.localeCompare(b.name) || a.uni.localeCompare(b.uni);
@@ -285,7 +300,73 @@
         let spreadHtml = '';
         let secondaryHtml = '';
 
-        if (state.mode === 'alevel') {
+        if (isHolistic(c)) {
+          if (c.igpType === 'suss-band' && c.sussBands) {
+            const b = c.sussBands;
+            if (state.mode === 'alevel') {
+              const inHigh = rp90 >= 60;
+              const bandLabel = inHigh ? 'UAS 60+' : 'UAS <60';
+              const shortPct = inHigh ? b.uasHighShort : b.uasLowShort;
+              const offerPct = inHigh ? b.uasHighOffer : b.uasLowOffer;
+              spreadHtml = `
+                <div class="holistic-cell">
+                  <span class="holistic-primary">Your band (${bandLabel}): ${escapeHtml(shortPct)} shortlisted</span>
+                  <span class="holistic-sub">Offer rate of shortlisted: ${escapeHtml(offerPct)}</span>
+                </div>
+              `;
+              secondaryHtml = `<span class="secondary-metric is-na">Poly 3.00+: ${escapeHtml(b.polyHighShort)}</span>`;
+            } else {
+              const inHigh = gpa >= 3.0;
+              const bandLabel = inHigh ? 'Poly 3.00+' : 'Poly <3.00';
+              const shortPct = inHigh ? b.polyHighShort : b.polyLowShort;
+              const offerPct = inHigh ? b.polyHighOffer : b.polyLowOffer;
+              spreadHtml = `
+                <div class="holistic-cell">
+                  <span class="holistic-primary">Your band (${bandLabel}): ${escapeHtml(shortPct)} shortlisted</span>
+                  <span class="holistic-sub">Offer rate of shortlisted: ${escapeHtml(offerPct)}</span>
+                </div>
+              `;
+              secondaryHtml = `<span class="secondary-metric is-na">UAS 60+: ${escapeHtml(b.uasHighShort)}</span>`;
+            }
+          } else if (c.igpType === 'sit-band' && c.sitBands) {
+            const sb = c.sitBands;
+            if (state.mode === 'alevel') {
+              let bandLabel = '≤70';
+              let pct = sb.uasLow;
+              if (rp90 > 80) {
+                bandLabel = '80.01–90';
+                pct = sb.uasHigh;
+              } else if (rp90 > 70) {
+                bandLabel = '70.01–80';
+                pct = sb.uasMid;
+              }
+              spreadHtml = `
+                <div class="holistic-cell">
+                  <span class="holistic-primary">Your band (UAS ${bandLabel}): ${escapeHtml(pct)} offered</span>
+                  <span class="holistic-sub">Holistic cluster IGP (interview required)</span>
+                </div>
+              `;
+              secondaryHtml = `<span class="secondary-metric is-na">Banded (3.2 / 3.6)</span>`;
+            } else {
+              const polyBand = gpa >= 3.6 ? '3.60–4.00' : gpa >= 3.2 ? '3.20–3.59' : '<3.20';
+              spreadHtml = `
+                <div class="holistic-cell">
+                  <span class="holistic-primary">Poly GPA band: ${polyBand}</span>
+                  <span class="holistic-sub">Cluster-level aptitude &amp; interview admissions</span>
+                </div>
+              `;
+              secondaryHtml = `<span class="secondary-metric is-na">UAS 70–80: ${escapeHtml(sb.uasMid)}</span>`;
+            }
+          } else {
+            spreadHtml = `
+              <div class="holistic-cell">
+                <span class="holistic-primary">${escapeHtml(c.holisticSummary || 'Holistic admissions')}</span>
+                <span class="holistic-sub">${escapeHtml(c.holisticDetail || '')}</span>
+              </div>
+            `;
+            secondaryHtml = `<span class="secondary-metric is-na">${c.igpType === 'portfolio' ? 'Portfolio / audition' : 'Holistic'}</span>`;
+          }
+        } else if (state.mode === 'alevel') {
           const leftPct = clampPct(c.rp10, RP_MIN, RP_MAX);
           const rightPct = clampPct(c.rp90, RP_MIN, RP_MAX);
           const widthPct = Math.max(2.5, rightPct - leftPct);
@@ -334,6 +415,8 @@
           secondaryHtml = `<span class="secondary-metric">${escapeHtml(c.aLevel10)}</span>`;
         }
 
+        const placesDisplay = c.places !== null ? c.places.toLocaleString() : '—';
+
         return `
           <tr>
             <td class="col-compare">
@@ -355,7 +438,7 @@
             <td><span class="uni-badge uni-${c.uni}">${c.uni}</span></td>
             <td class="spread-cell">${spreadHtml}</td>
             <td>${secondaryHtml}</td>
-            <td class="places-cell">${c.places.toLocaleString()}</td>
+            <td class="places-cell">${placesDisplay}</td>
             <td>
               <button type="button" class="row-explainer-btn" data-jump-explainer="${c.id}">
                 Explainer
@@ -406,24 +489,33 @@
       .map((grp) => {
         const itemsHtml = grp.items
           .map((c) => {
+            const isHol = isHolistic(c);
             const polyStr = c.poly10 !== null ? `${c.poly10.toFixed(2)} – ${c.poly90.toFixed(2)}` : '—';
             const isCompared = state.compareIds.includes(c.id);
             const hl = highlightId === c.id ? 'is-highlighted' : '';
+            const igpStripHtml = isHol
+              ? `<div class="exp-igp-strip" style="grid-template-columns:1fr">
+                  <div class="exp-igp-stat">
+                    <span>Admissions profile</span>
+                    <strong>${escapeHtml(c.holisticSummary || 'Holistic / aptitude-based')}</strong>
+                  </div>
+                </div>`
+              : `<div class="exp-igp-strip">
+                  <div class="exp-igp-stat">
+                    <span>A-Level 10th</span>
+                    <strong>${escapeHtml(c.aLevel10)}</strong>
+                  </div>
+                  <div class="exp-igp-stat">
+                    <span>Poly GPA</span>
+                    <strong>${polyStr}</strong>
+                  </div>
+                </div>`;
             return `
               <article class="explainer-item ${hl}" id="exp-${c.id}">
                 <div class="exp-meta-col">
                   <h4>${escapeHtml(c.name)}${c.interview ? '*' : ''}</h4>
                   <p class="exp-degree">${escapeHtml(c.degree)}, ${escapeHtml(c.duration)}</p>
-                  <div class="exp-igp-strip">
-                    <div class="exp-igp-stat">
-                      <span>A-Level 10th</span>
-                      <strong>${escapeHtml(c.aLevel10)}</strong>
-                    </div>
-                    <div class="exp-igp-stat">
-                      <span>Poly GPA</span>
-                      <strong>${polyStr}</strong>
-                    </div>
-                  </div>
+                  ${igpStripHtml}
                   <div class="exp-actions">
                     <button type="button" class="row-explainer-btn" data-jump-igp="${c.id}">
                       View in IGP table
@@ -446,7 +538,11 @@
                       : ''
                   }
                   <p class="exp-detail-line"><strong>Typical careers:</strong> ${escapeHtml(c.careers)}</p>
-                  <p class="exp-detail-line"><strong>Intake (AY2025/2026):</strong> ${c.places.toLocaleString()} places</p>
+                  ${
+                    c.places !== null
+                      ? `<p class="exp-detail-line"><strong>Intake (AY2025/2026):</strong> ${c.places.toLocaleString()} places</p>`
+                      : `<p class="exp-detail-line"><strong>Grade profile note:</strong> ${escapeHtml(c.holisticDetail || 'Holistic / portfolio assessment')}</p>`
+                  }
                   ${c.note ? `<span class="exp-note-tag">${escapeHtml(c.note)}</span>` : ''}
                 </div>
               </article>
@@ -526,9 +622,9 @@
       { label: 'University', render: (c) => `<span class="uni-badge uni-${c.uni}">${c.uni}</span>` },
       { label: 'Faculty', render: (c) => escapeHtml(c.faculty) },
       { label: 'Degree & duration', render: (c) => `${escapeHtml(c.degree)}, ${escapeHtml(c.duration)}` },
-      { label: 'A-Level (10th–90th)', render: (c) => `<strong>${escapeHtml(c.aLevel10)}</strong> to ${escapeHtml(c.aLevel90)}` },
-      { label: 'Poly GPA (10th–90th)', render: (c) => (c.poly10 !== null ? `<strong>${c.poly10.toFixed(2)}</strong> to ${c.poly90.toFixed(2)}` : '—') },
-      { label: 'Cohort places', render: (c) => c.places.toLocaleString() },
+      { label: 'A-Level / IGP', render: (c) => (isHolistic(c) ? escapeHtml(c.holisticSummary || 'Holistic') : `<strong>${escapeHtml(c.aLevel10)}</strong> to ${escapeHtml(c.aLevel90)}`) },
+      { label: 'Poly GPA (10th–90th)', render: (c) => (c.poly10 !== null ? `<strong>${c.poly10.toFixed(2)}</strong> to ${c.poly90.toFixed(2)}` : (isHolistic(c) ? escapeHtml(c.holisticDetail || 'Holistic / banded') : '—')) },
+      { label: 'Cohort places', render: (c) => (c.places !== null ? c.places.toLocaleString() : '—') },
       { label: 'Admissions', render: (c) => (c.note ? escapeHtml(c.note) : c.interview ? 'Interview or assessment required.' : 'Direct academic / ABA admission.') },
       { label: 'What you study', render: (c) => escapeHtml(c.summary) },
       { label: 'Typical careers', render: (c) => escapeHtml(c.careers) },

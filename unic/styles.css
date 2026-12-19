@@ -30,6 +30,14 @@
   --ntu-fg: #9E1B32;
   --smu-bg: #F3EFE6;
   --smu-fg: #5C4621;
+  --sutd-bg: #EEF0F4;
+  --sutd-fg: #2C3545;
+  --sit-bg: #FCEEEB;
+  --sit-fg: #9B2C1B;
+  --suss-bg: #E9F3F5;
+  --suss-fg: #0F5266;
+  --uas-bg: #F2EDF7;
+  --uas-fg: #4D2C6E;
 
   --font-display: 'Bricolage Grotesque', -apple-system, BlinkMacSystemFont, sans-serif;
   --font-body: 'Public Sans', -apple-system, BlinkMacSystemFont, sans-serif;
@@ -386,6 +394,7 @@ main {
 .dot-strong { background: var(--accent); }
 .dot-reach { background: var(--reach); }
 .dot-stretch { background: var(--stretch); }
+.dot-holistic { background: #4A607A; }
 
 .toggle-pin-label {
   margin-left: auto;
@@ -629,6 +638,28 @@ main {
 .uni-NUS { background: var(--nus-bg); color: var(--nus-fg); }
 .uni-NTU { background: var(--ntu-bg); color: var(--ntu-fg); }
 .uni-SMU { background: var(--smu-bg); color: var(--smu-fg); }
+.uni-SUTD { background: var(--sutd-bg); color: var(--sutd-fg); }
+.uni-SIT { background: var(--sit-bg); color: var(--sit-fg); }
+.uni-SUSS { background: var(--suss-bg); color: var(--suss-fg); }
+.uni-UAS { background: var(--uas-bg); color: var(--uas-fg); }
+
+.holistic-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.holistic-primary {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.holistic-sub {
+  font-size: 0.78rem;
+  color: var(--muted);
+  line-height: 1.4;
+}
 
 /* Visual Spread Bar — the single bold focal element */
 .spread-cell {

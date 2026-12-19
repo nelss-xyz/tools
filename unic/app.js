@@ -148,7 +148,7 @@
     const profile = formatH2H1(state.h2, state.h1);
     const rp90 = gradeProfileToRP90(profile);
     // 70-RP UAS: 3 H2 subjects (max 60) + GP (max 10) = 70
-    const rp70 = state.h2.reduce((acc, g) => acc + (H2_PTS[g] ?? 0), 0) + (H1_PTS[state.gp] ?? 10);
+    const rp70 = state.h2.reduce((acc, g) => acc + (H2_PTS[g] ?? 0), 0) + (H1_PTS[state.gp] ?? 0);
     return { profile, rp90, rp70, gpa: state.polyGpa };
   }
 
@@ -246,7 +246,10 @@
       }
       if (q) {
         const subStr = (c.subMajors || []).join(' ');
-        const hay = `${c.name} ${c.degree} ${c.faculty} ${c.discipline} ${c.uni} ${c.note} ${subStr}`.toLowerCase();
+        const hay = [c.name, c.degree, c.faculty, c.discipline, c.uni, c.note, subStr]
+          .filter(Boolean)
+          .join(' ')
+          .toLowerCase();
         if (!hay.includes(q)) return false;
       }
       return true;
@@ -333,10 +336,14 @@
               const bandLabel = inHigh ? 'UAS 60+' : 'UAS <60';
               const shortPct = inHigh ? b.uasHighShort : b.uasLowShort;
               const offerPct = inHigh ? b.uasHighOffer : b.uasLowOffer;
+              const offerLine =
+                offerPct === 'Holistic'
+                  ? 'Final offer decided via 3-stage holistic assessment'
+                  : `Offer rate of shortlisted: ${escapeHtml(offerPct)}`;
               spreadHtml = `
                 <div class="holistic-cell">
                   <span class="holistic-primary">Your band (${bandLabel}): ${escapeHtml(shortPct)} shortlisted</span>
-                  <span class="holistic-sub">Offer rate of shortlisted: ${escapeHtml(offerPct)}</span>
+                  <span class="holistic-sub">${offerLine}</span>
                 </div>
               `;
               secondaryHtml = `<span class="secondary-metric is-na">Poly 3.00+: ${escapeHtml(b.polyHighShort)}</span>`;
@@ -345,10 +352,14 @@
               const bandLabel = inHigh ? 'Poly 3.00+' : 'Poly <3.00';
               const shortPct = inHigh ? b.polyHighShort : b.polyLowShort;
               const offerPct = inHigh ? b.polyHighOffer : b.polyLowOffer;
+              const offerLine =
+                offerPct === 'Holistic'
+                  ? 'Final offer decided via 3-stage holistic assessment'
+                  : `Offer rate of shortlisted: ${escapeHtml(offerPct)}`;
               spreadHtml = `
                 <div class="holistic-cell">
                   <span class="holistic-primary">Your band (${bandLabel}): ${escapeHtml(shortPct)} shortlisted</span>
-                  <span class="holistic-sub">Offer rate of shortlisted: ${escapeHtml(offerPct)}</span>
+                  <span class="holistic-sub">${offerLine}</span>
                 </div>
               `;
               secondaryHtml = `<span class="secondary-metric is-na">UAS 60+: ${escapeHtml(b.uasHighShort)}</span>`;
@@ -367,7 +378,7 @@
               }
               spreadHtml = `
                 <div class="holistic-cell">
-                  <span class="holistic-primary">Your band (UAS ${bandLabel}): ${escapeHtml(pct)} offered</span>
+                  <span class="holistic-primary">Your 90-RP band (${bandLabel}): ${escapeHtml(pct)} offered</span>
                   <span class="holistic-sub">Holistic cluster IGP (interview required)</span>
                 </div>
               `;
@@ -484,7 +495,10 @@
       if (state.expDiscipline !== 'ALL' && c.discipline !== state.expDiscipline) return false;
       if (q) {
         const subStr = (c.subMajors || []).join(' ');
-        const hay = `${c.name} ${c.degree} ${c.faculty} ${c.discipline} ${c.uni} ${c.summary} ${c.careers} ${c.note} ${subStr}`.toLowerCase();
+        const hay = [c.name, c.degree, c.faculty, c.discipline, c.uni, c.summary, c.careers, c.note, subStr]
+          .filter(Boolean)
+          .join(' ')
+          .toLowerCase();
         if (!hay.includes(q)) return false;
       }
       return true;
@@ -614,7 +628,7 @@
         (c) => `
           <span class="tray-chip">
             ${escapeHtml(c.uni)} ${escapeHtml(c.name)}
-            <button type="button" data-remove-compare="${c.id}" aria-label="Remove ${escapeHtml(c.name)}">×</button>
+            <button type="button" data-remove-compare="${c.id}" aria-label="Remove ${escapeHtml(c.uni)} ${escapeHtml(c.name)}">×</button>
           </span>
         `
       )
@@ -665,7 +679,7 @@
       { label: 'Typical careers', render: (c) => escapeHtml(c.careers) },
     ];
 
-    const headerCells = selected.map((c) => `<td><strong>${escapeHtml(c.name)}</strong></td>`).join('');
+    const headerCells = selected.map((c) => `<th scope="col">${escapeHtml(c.name)}</th>`).join('');
     const bodyRows = rows
       .map(
         (r) => `
@@ -778,16 +792,24 @@
       const parsed = parseFloat(dom.polyGpaInput.value);
       if (!Number.isNaN(parsed)) {
         state.polyGpa = Math.max(2.5, Math.min(4.0, parsed));
-        dom.polyGpaSlider.value = Math.max(3.0, state.polyGpa).toFixed(2);
+        dom.polyGpaSlider.value = state.polyGpa.toFixed(2);
         renderIgpTable();
       }
+    });
+    dom.polyGpaInput.addEventListener('blur', () => {
+      dom.polyGpaInput.value = state.polyGpa.toFixed(2);
+      dom.polyGpaSlider.value = state.polyGpa.toFixed(2);
     });
 
     // Eligibility filter pills
     dom.eligBtns.forEach((btn) => {
       btn.addEventListener('click', () => {
         state.igpElig = btn.dataset.elig;
-        dom.eligBtns.forEach((b) => b.classList.toggle('is-active', b.dataset.elig === state.igpElig));
+        dom.eligBtns.forEach((b) => {
+          const active = b.dataset.elig === state.igpElig;
+          b.classList.toggle('is-active', active);
+          b.setAttribute('aria-pressed', String(active));
+        });
         renderIgpTable();
       });
     });
@@ -801,7 +823,11 @@
     dom.igpUniTabs.forEach((btn) => {
       btn.addEventListener('click', () => {
         state.igpUni = btn.dataset.uni;
-        dom.igpUniTabs.forEach((b) => b.classList.toggle('is-active', b.dataset.uni === state.igpUni));
+        dom.igpUniTabs.forEach((b) => {
+          const active = b.dataset.uni === state.igpUni;
+          b.classList.toggle('is-active', active);
+          b.setAttribute('aria-pressed', String(active));
+        });
         renderIgpTable();
       });
     });
@@ -822,9 +848,19 @@
       state.igpDiscipline = 'ALL';
       state.igpSearch = '';
       state.igpElig = 'all';
-      dom.igpUniTabs.forEach((b) => b.classList.toggle('is-active', b.dataset.uni === 'ALL'));
-      dom.eligBtns.forEach((b) => b.classList.toggle('is-active', b.dataset.elig === 'all'));
+      state.igpSort = state.mode === 'poly' ? 'poly-desc' : 'alevel-desc';
+      dom.igpUniTabs.forEach((b) => {
+        const active = b.dataset.uni === 'ALL';
+        b.classList.toggle('is-active', active);
+        b.setAttribute('aria-pressed', String(active));
+      });
+      dom.eligBtns.forEach((b) => {
+        const active = b.dataset.elig === 'all';
+        b.classList.toggle('is-active', active);
+        b.setAttribute('aria-pressed', String(active));
+      });
       dom.igpDiscipline.value = 'ALL';
+      dom.igpSort.value = state.igpSort;
       dom.igpSearch.value = '';
       renderIgpTable();
     });
@@ -853,7 +889,11 @@
     dom.expUniTabs.forEach((btn) => {
       btn.addEventListener('click', () => {
         state.expUni = btn.dataset.uni;
-        dom.expUniTabs.forEach((b) => b.classList.toggle('is-active', b.dataset.uni === state.expUni));
+        dom.expUniTabs.forEach((b) => {
+          const active = b.dataset.uni === state.expUni;
+          b.classList.toggle('is-active', active);
+          b.setAttribute('aria-pressed', String(active));
+        });
         renderExplainers();
       });
     });
@@ -869,7 +909,11 @@
       state.expUni = 'ALL';
       state.expDiscipline = 'ALL';
       state.expSearch = '';
-      dom.expUniTabs.forEach((b) => b.classList.toggle('is-active', b.dataset.uni === 'ALL'));
+      dom.expUniTabs.forEach((b) => {
+        const active = b.dataset.uni === 'ALL';
+        b.classList.toggle('is-active', active);
+        b.setAttribute('aria-pressed', String(active));
+      });
       dom.expDiscipline.value = 'ALL';
       dom.expSearch.value = '';
       renderExplainers();

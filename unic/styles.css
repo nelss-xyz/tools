@@ -53,21 +53,17 @@
 html {
   font-size: 16px;
   scroll-behavior: smooth;
-  width: 100%;
-  max-width: 100%;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 body {
   margin: 0;
-  width: 100%;
-  max-width: 100%;
   background-color: var(--canvas);
   color: var(--ink);
   font-family: var(--font-body);
   line-height: 1.55;
   -webkit-font-smoothing: antialiased;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 .visually-hidden {
@@ -121,9 +117,6 @@ body {
    ========================================================================== */
 
 .site-header {
-  width: 100%;
-  max-width: 100%;
-  overflow-x: hidden;
   background: var(--surface);
   border-bottom: 1px solid var(--border);
   padding: 2.25rem 0 0;
@@ -204,18 +197,14 @@ body {
    ========================================================================== */
 
 main {
-  width: 100%;
-  max-width: 100%;
   padding-top: 2rem;
   padding-bottom: 8.5rem;
-  overflow-x: hidden;
 }
 
 .page-section {
   width: 100%;
   max-width: 100%;
   min-width: 0;
-  overflow-x: hidden;
 }
 
 .page-section[hidden] {
@@ -566,7 +555,15 @@ main {
    IGP Comparative Ledger Table
    ========================================================================== */
 
+.mobile-scroll-hint {
+  display: none;
+  margin: 0 0 0.5rem;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
 .ledger-wrap {
+  position: relative;
   display: block;
   width: 100%;
   background: var(--surface);
@@ -574,6 +571,7 @@ main {
   border-radius: var(--radius-md);
   max-width: 100%;
   overflow-x: auto;
+  overscroll-behavior-x: contain;
   -webkit-overflow-scrolling: touch;
 }
 
@@ -585,6 +583,7 @@ main {
 }
 
 .igp-table thead th {
+  position: relative;
   padding: 0.85rem 0.9rem;
   font-size: 0.82rem;
   font-weight: 600;
@@ -617,8 +616,8 @@ main {
 }
 
 .compare-checkbox {
-  width: 16px;
-  height: 16px;
+  width: 20px;
+  height: 20px;
   accent-color: var(--accent);
   cursor: pointer;
 }
@@ -1080,6 +1079,7 @@ main {
   gap: 0.45rem;
   align-items: center;
   overflow-x: auto;
+  overscroll-behavior-x: contain;
   -webkit-overflow-scrolling: touch;
   width: 100%;
   min-width: 0;
@@ -1114,8 +1114,15 @@ main {
   border: none;
   color: #FFFFFF;
   font-weight: 700;
+  font-size: 1rem;
+  line-height: 1;
   cursor: pointer;
-  padding: 0 0.15rem;
+  min-width: 26px;
+  min-height: 26px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin: -0.2rem -0.25rem -0.2rem 0;
 }
 
 .compare-tray-actions {
@@ -1207,11 +1214,20 @@ main {
   text-align: left;
 }
 
-.compare-grid-table td {
+.compare-grid-table td,
+.compare-grid-table thead th:not(:first-child) {
   min-width: 195px;
+  color: var(--ink);
+  font-weight: 700;
+  background: var(--surface);
 }
 
-.compare-grid-table th {
+.compare-grid-table td {
+  font-weight: 400;
+}
+
+.compare-grid-table tbody th,
+.compare-grid-table thead th:first-child {
   width: 155px;
   min-width: 140px;
   color: var(--muted);
@@ -1219,6 +1235,7 @@ main {
   background: var(--surface-subtle);
   position: sticky;
   left: 0;
+  z-index: 1;
 }
 
 /* ==========================================================================
@@ -1255,20 +1272,31 @@ main {
     padding-bottom: 8.5rem;
   }
 
+  .mobile-scroll-hint {
+    display: block;
+  }
+
   .compare-tray-actions {
-    justify-content: stretch;
+    gap: 0.5rem;
   }
 
   .compare-tray-actions .secondary-btn {
     flex: 0 0 auto;
-    padding: 0.48rem 0.9rem;
+    padding: 0.5rem 0.95rem;
     font-size: 0.85rem;
   }
 
   .compare-tray-actions .primary-btn {
     flex: 1;
-    padding: 0.48rem 0.9rem;
+    padding: 0.5rem 0.95rem;
     font-size: 0.85rem;
+  }
+
+  .grade-field select,
+  .gpa-field input,
+  .control-select,
+  .control-search {
+    font-size: 16px;
   }
 
   .matcher-panel {

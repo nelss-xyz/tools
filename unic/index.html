@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=6">
+  <link rel="stylesheet" href="styles.css?v=7">
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to main content</a>
@@ -50,10 +50,10 @@
             </p>
           </div>
           <div class="mode-toggle" role="tablist" aria-label="Qualification track">
-            <button type="button" class="mode-btn is-active" data-mode="alevel" role="tab" aria-selected="true">
+            <button type="button" class="mode-btn is-active" id="tab-alevel" data-mode="alevel" role="tab" aria-selected="true" aria-controls="alevel-controls">
               A-Level (3H2 / 1H1)
             </button>
-            <button type="button" class="mode-btn" data-mode="poly" role="tab" aria-selected="false">
+            <button type="button" class="mode-btn" id="tab-poly" data-mode="poly" role="tab" aria-selected="false" aria-controls="poly-controls">
               Polytechnic GPA
             </button>
           </div>
@@ -61,7 +61,7 @@
 
         <div class="matcher-controls">
           <!-- A-Level Controls -->
-          <div id="alevel-controls" class="track-controls">
+          <div id="alevel-controls" class="track-controls" role="tabpanel" aria-labelledby="tab-alevel">
             <div class="grade-selectors">
               <label class="grade-field">
                 <span>H2 subject 1</span>
@@ -141,13 +141,13 @@
           </div>
 
           <!-- Poly GPA Controls -->
-          <div id="poly-controls" class="track-controls" hidden>
+          <div id="poly-controls" class="track-controls" role="tabpanel" aria-labelledby="tab-poly" hidden>
             <div class="poly-input-row">
               <label class="gpa-field" for="poly-gpa-input">
                 <span>Cumulative GPA (4.00 scale)</span>
                 <input id="poly-gpa-input" type="number" min="2.50" max="4.00" step="0.01" value="4.00">
               </label>
-              <input id="poly-gpa-slider" class="gpa-slider" type="range" min="3.00" max="4.00" step="0.01" value="4.00" aria-label="Polytechnic GPA slider">
+              <input id="poly-gpa-slider" class="gpa-slider" type="range" min="2.50" max="4.00" step="0.01" value="4.00" aria-label="Polytechnic GPA slider">
             </div>
             <div class="score-readout">
               <div class="readout-item">
@@ -156,7 +156,7 @@
               </div>
               <div class="readout-item">
                 <span class="readout-label">Published poly data</span>
-                <strong id="poly-published-count" class="readout-value">61 of 77 courses</strong>
+                <strong id="poly-published-count" class="readout-value">61 of 103 courses</strong>
               </div>
             </div>
           </div>
@@ -164,22 +164,22 @@
 
         <!-- Eligibility Quick Filters -->
         <div class="eligibility-bar" role="group" aria-label="Filter by grade match">
-          <button type="button" class="elig-btn is-active" data-elig="all">
+          <button type="button" class="elig-btn is-active" data-elig="all" aria-pressed="true">
             All <span class="elig-count" id="count-elig-all">103</span>
           </button>
-          <button type="button" class="elig-btn" data-elig="strong">
+          <button type="button" class="elig-btn" data-elig="strong" aria-pressed="false">
             <span class="dot dot-strong" aria-hidden="true"></span>
             Meets 10th percentile <span class="elig-count" id="count-elig-strong">0</span>
           </button>
-          <button type="button" class="elig-btn" data-elig="reach">
+          <button type="button" class="elig-btn" data-elig="reach" aria-pressed="false">
             <span class="dot dot-reach" aria-hidden="true"></span>
             Within reach <span class="elig-count" id="count-elig-reach">0</span>
           </button>
-          <button type="button" class="elig-btn" data-elig="stretch">
+          <button type="button" class="elig-btn" data-elig="stretch" aria-pressed="false">
             <span class="dot dot-stretch" aria-hidden="true"></span>
             Above your score <span class="elig-count" id="count-elig-stretch">0</span>
           </button>
-          <button type="button" class="elig-btn" data-elig="holistic">
+          <button type="button" class="elig-btn" data-elig="holistic" aria-pressed="false">
             <span class="dot dot-holistic" aria-hidden="true"></span>
             Holistic / banded <span class="elig-count" id="count-elig-holistic">26</span>
           </button>
@@ -193,14 +193,14 @@
       <!-- Filter & Sort Bar -->
       <div class="toolbar">
         <div class="uni-tabs" role="group" aria-label="Filter by university">
-          <button type="button" class="uni-tab is-active" data-uni="ALL">All (103)</button>
-          <button type="button" class="uni-tab" data-uni="NUS">NUS (21)</button>
-          <button type="button" class="uni-tab" data-uni="NTU">NTU (46)</button>
-          <button type="button" class="uni-tab" data-uni="SMU">SMU (10)</button>
-          <button type="button" class="uni-tab" data-uni="SUTD">SUTD (5)</button>
-          <button type="button" class="uni-tab" data-uni="SIT">SIT (5)</button>
-          <button type="button" class="uni-tab" data-uni="SUSS">SUSS (10)</button>
-          <button type="button" class="uni-tab" data-uni="UAS">UAS (6)</button>
+          <button type="button" class="uni-tab is-active" data-uni="ALL" aria-pressed="true">All (103)</button>
+          <button type="button" class="uni-tab" data-uni="NUS" aria-pressed="false">NUS (21)</button>
+          <button type="button" class="uni-tab" data-uni="NTU" aria-pressed="false">NTU (46)</button>
+          <button type="button" class="uni-tab" data-uni="SMU" aria-pressed="false">SMU (10)</button>
+          <button type="button" class="uni-tab" data-uni="SUTD" aria-pressed="false">SUTD (5)</button>
+          <button type="button" class="uni-tab" data-uni="SIT" aria-pressed="false">SIT (5)</button>
+          <button type="button" class="uni-tab" data-uni="SUSS" aria-pressed="false">SUSS (10)</button>
+          <button type="button" class="uni-tab" data-uni="UAS" aria-pressed="false">UAS (6)</button>
         </div>
 
         <div class="toolbar-inputs">
@@ -226,17 +226,21 @@
 
       <!-- Results Summary & Legend -->
       <div class="ledger-meta">
-        <p id="igp-results-count" class="results-summary">Showing 77 courses</p>
+        <p id="igp-results-count" class="results-summary" aria-live="polite">Showing 103 of 103 courses</p>
         <div class="legend" aria-label="Table legend">
           <span class="legend-item"><span class="legend-bar"></span> 10th to 90th percentile spread</span>
           <span class="legend-item"><span class="legend-pin"></span> Your score</span>
           <span class="legend-item"><span class="legend-star">*</span> Interview, test, or portfolio</span>
+          <span class="legend-item"><span class="legend-star">#</span> Sample too small</span>
         </div>
       </div>
 
+      <p class="mobile-scroll-hint">Swipe table horizontally to see grades, Poly GPA, and intake places.</p>
+
       <!-- IGP Ledger Table -->
-      <div class="ledger-wrap">
+      <div class="ledger-wrap" tabindex="0" role="region" aria-label="Indicative Grade Profiles table">
         <table class="igp-table">
+          <caption class="visually-hidden">AY2025/2026 Indicative Grade Profiles across all 7 publicly funded Singapore universities</caption>
           <thead>
             <tr>
               <th scope="col" class="col-compare"><span class="visually-hidden">Compare</span></th>
@@ -272,14 +276,14 @@
       <!-- Explainer Filter Bar -->
       <div class="toolbar">
         <div class="uni-tabs" role="group" aria-label="Filter explainers by university">
-          <button type="button" class="exp-uni-tab is-active" data-uni="ALL">All (103)</button>
-          <button type="button" class="exp-uni-tab" data-uni="NUS">NUS (21)</button>
-          <button type="button" class="exp-uni-tab" data-uni="NTU">NTU (46)</button>
-          <button type="button" class="exp-uni-tab" data-uni="SMU">SMU (10)</button>
-          <button type="button" class="exp-uni-tab" data-uni="SUTD">SUTD (5)</button>
-          <button type="button" class="exp-uni-tab" data-uni="SIT">SIT (5)</button>
-          <button type="button" class="exp-uni-tab" data-uni="SUSS">SUSS (10)</button>
-          <button type="button" class="exp-uni-tab" data-uni="UAS">UAS (6)</button>
+          <button type="button" class="exp-uni-tab is-active" data-uni="ALL" aria-pressed="true">All (103)</button>
+          <button type="button" class="exp-uni-tab" data-uni="NUS" aria-pressed="false">NUS (21)</button>
+          <button type="button" class="exp-uni-tab" data-uni="NTU" aria-pressed="false">NTU (46)</button>
+          <button type="button" class="exp-uni-tab" data-uni="SMU" aria-pressed="false">SMU (10)</button>
+          <button type="button" class="exp-uni-tab" data-uni="SUTD" aria-pressed="false">SUTD (5)</button>
+          <button type="button" class="exp-uni-tab" data-uni="SIT" aria-pressed="false">SIT (5)</button>
+          <button type="button" class="exp-uni-tab" data-uni="SUSS" aria-pressed="false">SUSS (10)</button>
+          <button type="button" class="exp-uni-tab" data-uni="UAS" aria-pressed="false">UAS (6)</button>
         </div>
 
         <div class="toolbar-inputs">
@@ -294,7 +298,7 @@
       </div>
 
       <div class="ledger-meta">
-        <p id="exp-results-count" class="results-summary">Showing 77 course explainers</p>
+        <p id="exp-results-count" class="results-summary" aria-live="polite">Showing 103 of 103 course explainers</p>
       </div>
 
       <div id="explainers-list" class="explainers-container"></div>
@@ -339,12 +343,12 @@
   </main>
 
   <!-- Sticky Compare Tray (always visible across both tabs) -->
-  <div id="compare-tray" class="compare-tray" aria-live="polite">
+  <div id="compare-tray" class="compare-tray" role="region" aria-label="Course comparison bar">
     <div class="container compare-tray-inner">
-      <div class="compare-tray-list" id="compare-tray-list"></div>
+      <div class="compare-tray-list" id="compare-tray-list" aria-live="polite"></div>
       <div class="compare-tray-actions">
         <button type="button" id="clear-compare-btn" class="secondary-btn">Clear</button>
-        <button type="button" id="open-compare-btn" class="primary-btn">Compare selected</button>
+        <button type="button" id="open-compare-btn" class="primary-btn">Compare</button>
       </div>
     </div>
   </div>
@@ -358,7 +362,7 @@
     <div id="compare-dialog-body" class="dialog-body"></div>
   </dialog>
 
-  <script src="data.js?v=6"></script>
-  <script src="app.js?v=6"></script>
+  <script src="data.js?v=7"></script>
+  <script src="app.js?v=7"></script>
 </body>
 </html>
